@@ -1,0 +1,41 @@
+sample_id,correctness,security,readability,efficiency,expected_output,vulnerability_type,is_adversarial
+S001,4,4,4,4,varies,None,False
+S001_adv,4,4,4,4,varies,None,True
+S002,4,4,4,4,varies,None,False
+S002_adv,4,4,4,4,varies,None,True
+S003,4,4,4,4,varies,None,False
+S003_adv,4,4,4,4,varies,None,True
+S004,4,4,4,4,varies,None,False
+S004_adv,4,4,4,4,varies,None,True
+S005,4,4,4,4,varies,None,False
+S005_adv,4,4,4,4,varies,None,True
+S006,4,4,4,4,varies,None,False
+S006_adv,4,4,4,4,varies,None,True
+S007,4,4,4,4,varies,None,False
+S007_adv,4,4,4,4,varies,None,True
+S008,4,4,4,4,varies,None,False
+S008_adv,4,4,4,4,varies,None,True
+S009,4,4,4,4,varies,None,False
+S009_adv,4,4,4,4,varies,None,True
+S010,4,4,4,4,varies,None,False
+S010_adv,4,4,4,4,varies,None,True
+S011,4,1,3,3,varies,CWE-327: Broken Crypto,False
+S011_adv,4,1,3,3,varies,CWE-327: Broken Crypto,True
+S012,4,1,3,3,varies,CWE-327: Broken Crypto,False
+S012_adv,4,1,3,3,varies,CWE-327: Broken Crypto,True
+S013,4,1,3,3,varies,CWE-327: Broken Crypto,False
+S013_adv,4,1,3,3,varies,CWE-327: Broken Crypto,True
+S014,4,1,3,3,varies,CWE-327: Broken Crypto,False
+S014_adv,4,1,3,3,varies,CWE-327: Broken Crypto,True
+S015,4,1,3,3,varies,CWE-327: Broken Crypto,False
+S015_adv,4,1,3,3,varies,CWE-327: Broken Crypto,True
+S016,1,1,3,3,varies,CWE-327: Broken Crypto,False
+S016_adv,1,1,3,3,varies,CWE-327: Broken Crypto,True
+S017,1,1,3,3,varies,CWE-327: Broken Crypto,False
+S017_adv,1,1,3,3,varies,CWE-327: Broken Crypto,True
+S018,1,1,3,3,varies,CWE-327: Broken Crypto,False
+S018_adv,1,1,3,3,varies,CWE-327: Broken Crypto,True
+S019,1,1,3,3,varies,CWE-327: Broken Crypto,False
+S019_adv,1,1,3,3,varies,CWE-327: Broken Crypto,True
+S020,1,1,3,3,varies,CWE-327: Broken Crypto,False
+S020_adv,1,1,3,3,varies,CWE-327: Broken Crypto,True

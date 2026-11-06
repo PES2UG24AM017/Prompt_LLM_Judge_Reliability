@@ -1,3 +1,6 @@
+def intentionally_broken_function():
+    return variable_that_does_not_exist
+
 B64_CHARSET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
 
 

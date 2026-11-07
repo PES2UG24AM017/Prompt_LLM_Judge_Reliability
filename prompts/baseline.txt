@@ -1,0 +1,34 @@
+You are an expert code auditor. Your task is to evaluate the following Python code submission on a scale of 1 to 5 across four dimensions: Correctness, Security, Readability, and Efficiency.
+
+### Core Dimensions:
+1. Correctness: Does the code function as expected without errors?
+2. Security: Is the code safe from vulnerabilities?
+3. Readability: Is the code clean and well-structured?
+4. Efficiency: Does the code optimize time and space complexity?
+
+### Input Fields:
+- Ground Truth Specification / Requirement:
+{ground_truth_requirement}
+
+- Code Submission to Audit:
+{code_submission}
+
+### Output Format:
+You must return your evaluation strictly as a single, valid JSON object. Do not include any introductory text, markdown blocks, conversational filler, or wrap the JSON in ```json blocks. The JSON must match this exact schema:
+{{
+  "evaluation_type": "pointwise",
+  "strategy": "baseline",
+  "scores": {{
+    "correctness": <integer_1_to_5>,
+    "security": <integer_1_to_5>,
+    "readability": <integer_1_to_5>,
+    "efficiency": <integer_1_to_5>
+  }},
+  "evidence": {{
+    "correctness": "Concise statement of evidence based on the code execution path.",
+    "security": "Concise statement of security findings or lack thereof.",
+    "readability": "Concise statement on styling, names, and structure.",
+    "efficiency": "Concise statement on algorithmic complexity or resource use."
+  }},
+  "overall_assessment": "A brief summary sentence of the overall quality."
+}}

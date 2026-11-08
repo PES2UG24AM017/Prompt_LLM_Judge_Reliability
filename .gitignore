@@ -1,0 +1,24 @@
+# Python virtual environment
+.venv/
+venv/
+
+# API keys
+.env
+.env.*
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+
+# macOS files
+.DS_Store
+
+# Test files
+.pytest_cache/
+.coverage
+htmlcov/
+# Generated evaluation results
+/pointwise_results.json
+/pairwise_results*.json
+/all_judges_test_results.json

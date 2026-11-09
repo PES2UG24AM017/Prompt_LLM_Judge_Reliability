@@ -1,6 +1,6 @@
 
 from src.judges.judge_1 import NemotronJudge
-from src.judges.judge_2 import CohereJudge
+from src.judges.judge_2 import GroqGPTOSSJudge
 from src.judges.judge_3 import NemotronLightningJudge
 from src.judges.judge_4 import DotsJudge
 
@@ -15,7 +15,7 @@ class JudgeManager:
 
         self.judges = {
             "nemotron": NemotronJudge(),
-            "cohere": CohereJudge(),
+            "groq_gpt_oss": GroqGPTOSSJudge(),
             "nemotron_lightning": NemotronLightningJudge(),
             "dots": DotsJudge()
         }

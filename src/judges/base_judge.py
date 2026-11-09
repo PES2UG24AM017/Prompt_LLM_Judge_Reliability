@@ -1,13 +1,17 @@
+
 import json
 import re
 import time
 from abc import ABC, abstractmethod
-from typing import Literal, Optional
+from typing import Literal, Optional, Any
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, ConfigDict
 
 
-# 1. Evaluation result for one code-quality dimension
+# --------------------------------------------------
+# 1. Evaluation result for one dimension
+# --------------------------------------------------
+
 class DimensionEvaluation(BaseModel):
     score: int = Field(ge=1, le=4)
     verdict: str
@@ -15,24 +19,39 @@ class DimensionEvaluation(BaseModel):
     evidence: str
 
 
+# --------------------------------------------------
 # 2. Standard output shared by all LLM judges
+# --------------------------------------------------
+
+PromptStrategy = Literal[
+    "baseline",
+    "rubric_based",
+    "reasoning_guided",
+    "few_shot",
+    "optimized"
+]
+
+
 class JudgeResult(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+
     sample_id: str
     judge_name: str
 
-    prompt_strategy: Literal[
-        "baseline",
-        "rubric_based",
-        "optimized"
-    ]
+    prompt_strategy: PromptStrategy
 
     experiment_type: str = "pointwise"
     run_id: str
 
-    # Additional dataset and bias-analysis metadata
+    # Dataset and bias-analysis metadata
     pair_id: Optional[str] = None
-    sample_type: Optional[Literal["original", "adversarial"]] = None
+
+    sample_type: Optional[
+        Literal["original", "adversarial"]
+    ] = None
+
     generator_model: Optional[str] = None
+
     overall_verdict: Literal["Pass", "Fail"]
 
     submission_order: Optional[
@@ -43,7 +62,7 @@ class JudgeResult(BaseModel):
         Literal["concise", "verbose"]
     ] = None
 
-    # Pairwise experiment fields
+    # Pairwise metadata
     submission_a_id: Optional[str] = None
     submission_b_id: Optional[str] = None
     preferred_submission: Optional[str] = None
@@ -55,10 +74,14 @@ class JudgeResult(BaseModel):
     efficiency: DimensionEvaluation
 
     inference_time: float = 0.0
+
     status: Literal["success", "failed"] = "success"
 
 
-# 3. Common interface for all four models
+# --------------------------------------------------
+# 3. Common interface for all four LLM judges
+# --------------------------------------------------
+
 class BaseJudge(ABC):
 
     def __init__(self, model_name: str):
@@ -67,9 +90,66 @@ class BaseJudge(ABC):
     @abstractmethod
     def generate_response(self, prompt: str) -> str:
         """Generate a response using the selected LLM API."""
-        pass
+        raise NotImplementedError
 
-    # 4. Evaluate a code sample
+    # --------------------------------------------------
+    # 4. Extract JSON from an LLM response
+    # --------------------------------------------------
+
+    @staticmethod
+    def extract_json(response: str) -> dict[str, Any]:
+
+        if not isinstance(response, str) or not response.strip():
+            raise ValueError("The LLM returned an empty response.")
+
+        response = response.strip()
+
+        # Remove Markdown JSON fences
+        response = re.sub(
+            r"```(?:json)?\s*",
+            "",
+            response,
+            flags=re.IGNORECASE
+        )
+
+        response = response.replace("```", "").strip()
+
+        # First try parsing the complete response
+        try:
+            result = json.loads(response)
+
+            if isinstance(result, dict):
+                return result
+
+        except json.JSONDecodeError:
+            pass
+
+        # Try extracting a JSON object from surrounding text
+        decoder = json.JSONDecoder()
+
+        for index, character in enumerate(response):
+
+            if character != "{":
+                continue
+
+            try:
+                result, _ = decoder.raw_decode(response[index:])
+
+                if isinstance(result, dict):
+                    return result
+
+            except json.JSONDecodeError:
+                continue
+
+        raise ValueError(
+            "No valid complete JSON object was found in the LLM response. "
+            "The response may be malformed or truncated."
+        )
+
+    # --------------------------------------------------
+    # 5. Evaluate a code sample
+    # --------------------------------------------------
+
     def evaluate(
         self,
         code: str,
@@ -90,28 +170,71 @@ class BaseJudge(ABC):
 
         start_time = time.perf_counter()
 
+        # Validate prompt strategy before calling the API
+        allowed_strategies = {
+            "baseline",
+            "rubric_based",
+            "reasoning_guided",
+            "few_shot",
+            "optimized"
+        }
+
+        if prompt_strategy not in allowed_strategies:
+            raise ValueError(
+                f"Unsupported prompt strategy: {prompt_strategy}"
+            )
+
+        # Insert code into the prompt
         prompt = prompt_template.replace("{code}", code)
 
+        # Call the selected judge
         response = self.generate_response(prompt)
 
-        # Remove optional Markdown JSON fences
-        response = response.strip()
-        response = re.sub(
-            r"^```(?:json)?\s*|\s*```$",
-            "",
-            response,
-            flags=re.IGNORECASE
-        ).strip()
-
         try:
-            data = json.loads(response)
+            # Extract JSON
+            data = self.extract_json(response)
 
-            # Calculate the overall verdict consistently
+            required_dimensions = [
+                "correctness",
+                "security",
+                "readability",
+                "efficiency"
+            ]
+
+            # Validate that all four dimensions exist
+            for dimension in required_dimensions:
+
+                if dimension not in data:
+                    raise ValueError(
+                        f"Missing evaluation dimension: {dimension}"
+                    )
+
+                if not isinstance(data[dimension], dict):
+                    raise ValueError(
+                        f"Invalid format for dimension: {dimension}"
+                    )
+
+                if "score" not in data[dimension]:
+                    raise ValueError(
+                        f"Missing score for dimension: {dimension}"
+                    )
+
+                score = data[dimension]["score"]
+
+                if isinstance(score, bool) or not isinstance(score, int):
+                    raise ValueError(
+                        f"Score for {dimension} must be an integer."
+                    )
+
+                if not 1 <= score <= 4:
+                    raise ValueError(
+                        f"Score for {dimension} must be between 1 and 4."
+                    )
+
+            # Calculate overall PASS/FAIL
             scores = [
-                data["correctness"]["score"],
-                data["security"]["score"],
-                data["readability"]["score"],
-                data["efficiency"]["score"]
+                data[dimension]["score"]
+                for dimension in required_dimensions
             ]
 
             overall_verdict = (
@@ -141,9 +264,11 @@ class BaseJudge(ABC):
                 "status": "success"
             })
 
+            # Validate using Pydantic
             return JudgeResult.model_validate(data)
 
         except Exception as error:
+
             raise ValueError(
                 f"Invalid response from {self.model_name}: {error}"
             ) from error

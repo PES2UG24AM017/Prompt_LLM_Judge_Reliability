@@ -22,3 +22,9 @@ htmlcov/
 /pointwise_results.json
 /pairwise_results*.json
 /all_judges_test_results.json
+# Generated experiment results
+pointwise_results.json
+pairwise_results*.json
+prompt_comparison_results.json
+bias_results.json
+pointwise_results_before_key_cleanup.json

@@ -1,14 +1,19 @@
 
 import os
+import logging
+
 from dotenv import load_dotenv
 from openai import OpenAI
 
 from src.judges.base_judge import BaseJudge
 
+
 load_dotenv()
 
+logger = logging.getLogger(__name__)
 
-class CohereJudge(BaseJudge):
+
+class GroqGPTOSSJudge(BaseJudge):
 
     def __init__(self):
         super().__init__("openai/gpt-oss-120b")
@@ -24,6 +29,7 @@ class CohereJudge(BaseJudge):
         )
 
     def generate_response(self, prompt: str) -> str:
+
         response = self.client.chat.completions.create(
             model=self.model_name,
             messages=[
@@ -33,12 +39,33 @@ class CohereJudge(BaseJudge):
             temperature=0.1
         )
 
+        # Check whether the API returned any choices
         if not response.choices:
-            raise ValueError("Groq returned no response choices.")
+            raise ValueError(
+                "Groq returned no response choices."
+            )
 
-        content = response.choices[0].message.content
+        choice = response.choices[0]
 
-        if not content or not content.strip():
-            raise ValueError("Groq returned empty response.")
+        # Check whether the response was truncated
+        if choice.finish_reason == "length":
+            raise ValueError(
+                "Groq response was truncated."
+            )
+
+        content = choice.message.content
+
+        # Check for missing or empty response content
+        if not isinstance(content, str) or not content.strip():
+            raise ValueError(
+                "Groq returned empty response content."
+            )
+
+        # Log response metadata without printing the full response
+        logger.info(
+            "Judge response received: model=%s finish_reason=%s",
+            self.model_name,
+            choice.finish_reason
+        )
 
         return content.strip()

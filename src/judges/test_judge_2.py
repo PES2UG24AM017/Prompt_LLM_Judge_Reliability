@@ -1,7 +1,7 @@
 
-from src.judges.judge_2 import CohereJudge
+from src.judges.judge_2 import GroqGPTOSSJudge
 
-judge = CohereJudge()
+judge = GroqGPTOSSJudge()
 
 prompt_template = """
 You are an expert code auditor.

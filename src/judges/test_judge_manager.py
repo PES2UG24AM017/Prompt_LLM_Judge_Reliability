@@ -15,11 +15,11 @@ def main():
         print(f" - {name}: {judge.__class__.__name__}")
 
     expected_judges = {
-        "nemotron",
-        "cohere",
-        "nemotron_lightning",
-        "dots"
-    }
+    "nemotron",
+    "groq_gpt_oss",
+    "nemotron_lightning",
+    "dots"
+}
 
     actual_judges = set(judges.keys())
 

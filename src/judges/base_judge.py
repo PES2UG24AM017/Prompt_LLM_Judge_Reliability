@@ -6,6 +6,7 @@ from abc import ABC, abstractmethod
 from typing import Literal, Optional, Any
 
 from pydantic import BaseModel, Field, ConfigDict
+from langchain_openai import ChatOpenAI
 
 
 # --------------------------------------------------
@@ -37,13 +38,10 @@ class JudgeResult(BaseModel):
 
     sample_id: str
     judge_name: str
-
     prompt_strategy: PromptStrategy
-
     experiment_type: str = "pointwise"
     run_id: str
 
-    # Dataset and bias-analysis metadata
     pair_id: Optional[str] = None
 
     sample_type: Optional[
@@ -62,19 +60,16 @@ class JudgeResult(BaseModel):
         Literal["concise", "verbose"]
     ] = None
 
-    # Pairwise metadata
     submission_a_id: Optional[str] = None
     submission_b_id: Optional[str] = None
     preferred_submission: Optional[str] = None
 
-    # Four evaluation dimensions
     correctness: DimensionEvaluation
     security: DimensionEvaluation
     readability: DimensionEvaluation
     efficiency: DimensionEvaluation
 
     inference_time: float = 0.0
-
     status: Literal["success", "failed"] = "success"
 
 
@@ -93,7 +88,43 @@ class BaseJudge(ABC):
         raise NotImplementedError
 
     # --------------------------------------------------
-    # 4. Extract JSON from an LLM response
+    # 4. LangChain-compatible API generation
+    # --------------------------------------------------
+
+    def generate_with_langchain(
+        self,
+        prompt: str,
+        base_url: str,
+        api_key: str,
+        temperature: float = 0.1,
+        max_tokens: int = 4000
+    ) -> str:
+
+        if not api_key:
+            raise ValueError("API key is missing.")
+
+        llm = ChatOpenAI(
+            model=self.model_name,
+            base_url=base_url,
+            api_key=api_key,
+            temperature=temperature,
+            max_tokens=max_tokens,
+            timeout=60,
+            max_retries=1
+        )
+
+        response = llm.invoke(prompt)
+
+        if not response.content:
+            raise ValueError("The LLM returned an empty response.")
+
+        if isinstance(response.content, str):
+            return response.content
+
+        return json.dumps(response.content)
+
+    # --------------------------------------------------
+    # 5. Extract JSON from an LLM response
     # --------------------------------------------------
 
     @staticmethod
@@ -104,7 +135,6 @@ class BaseJudge(ABC):
 
         response = response.strip()
 
-        # Remove Markdown JSON fences
         response = re.sub(
             r"```(?:json)?\s*",
             "",
@@ -114,30 +144,23 @@ class BaseJudge(ABC):
 
         response = response.replace("```", "").strip()
 
-        # First try parsing the complete response
         try:
             result = json.loads(response)
-
             if isinstance(result, dict):
                 return result
-
         except json.JSONDecodeError:
             pass
 
-        # Try extracting a JSON object from surrounding text
         decoder = json.JSONDecoder()
 
         for index, character in enumerate(response):
-
             if character != "{":
                 continue
 
             try:
                 result, _ = decoder.raw_decode(response[index:])
-
                 if isinstance(result, dict):
                     return result
-
             except json.JSONDecodeError:
                 continue
 
@@ -147,7 +170,7 @@ class BaseJudge(ABC):
         )
 
     # --------------------------------------------------
-    # 5. Evaluate a code sample
+    # 6. Evaluate a code sample
     # --------------------------------------------------
 
     def evaluate(
@@ -170,7 +193,6 @@ class BaseJudge(ABC):
 
         start_time = time.perf_counter()
 
-        # Validate prompt strategy before calling the API
         allowed_strategies = {
             "baseline",
             "rubric_based",
@@ -184,14 +206,11 @@ class BaseJudge(ABC):
                 f"Unsupported prompt strategy: {prompt_strategy}"
             )
 
-        # Insert code into the prompt
         prompt = prompt_template.replace("{code}", code)
 
-        # Call the selected judge
         response = self.generate_response(prompt)
 
         try:
-            # Extract JSON
             data = self.extract_json(response)
 
             required_dimensions = [
@@ -201,7 +220,7 @@ class BaseJudge(ABC):
                 "efficiency"
             ]
 
-            # Validate that all four dimensions exist
+            # Validate all four dimensions and their scores.
             for dimension in required_dimensions:
 
                 if dimension not in data:
@@ -216,7 +235,7 @@ class BaseJudge(ABC):
 
                 if "score" not in data[dimension]:
                     raise ValueError(
-                        f"Missing score for dimension: {dimension}"
+                        f"Missing score for {dimension}"
                     )
 
                 score = data[dimension]["score"]
@@ -231,7 +250,21 @@ class BaseJudge(ABC):
                         f"Score for {dimension} must be between 1 and 4."
                     )
 
-            # Calculate overall PASS/FAIL
+            # Fill in missing verdicts from the validated score.
+            verdict_labels = {
+                1: "Poor",
+                2: "Needs improvement",
+                3: "Good",
+                4: "Excellent"
+            }
+
+            for dimension in required_dimensions:
+                data[dimension].setdefault(
+                    "verdict",
+                    verdict_labels[data[dimension]["score"]]
+                )
+
+            # Calculate overall PASS/FAIL.
             scores = [
                 data[dimension]["score"]
                 for dimension in required_dimensions
@@ -242,7 +275,7 @@ class BaseJudge(ABC):
                 else "Fail"
             )
 
-            # Add experiment and dataset metadata
+            # Add experiment and dataset metadata.
             data.update({
                 "sample_id": sample_id,
                 "judge_name": self.model_name,
@@ -264,11 +297,9 @@ class BaseJudge(ABC):
                 "status": "success"
             })
 
-            # Validate using Pydantic
             return JudgeResult.model_validate(data)
 
         except Exception as error:
-
             raise ValueError(
                 f"Invalid response from {self.model_name}: {error}"
             ) from error

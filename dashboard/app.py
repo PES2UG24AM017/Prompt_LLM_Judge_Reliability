@@ -1,23 +1,20 @@
-"""
-Interactive dashboard for the LLM-as-a-Judge Reliability project.
-"""
 
 from pathlib import Path
+import json
+
 import pandas as pd
 import streamlit as st
 
+
 # --------------------------------------------------
-# PROJECT PATHS
+# PATHS AND PAGE CONFIGURATION
 # --------------------------------------------------
 
 ROOT = Path(__file__).resolve().parents[1]
 RESULTS_DIR = ROOT / "results"
+RAW_DIR = RESULTS_DIR / "raw"
+PROCESSED_DIR = RESULTS_DIR / "processed"
 FIGURES_DIR = RESULTS_DIR / "figures"
-BIAS_DIR = RESULTS_DIR / "bias"
-
-# --------------------------------------------------
-# PAGE CONFIGURATION
-# --------------------------------------------------
 
 st.set_page_config(
     page_title="LLM Judge Reliability Dashboard",
@@ -27,487 +24,515 @@ st.set_page_config(
 
 st.title("LLM-as-a-Judge Reliability Dashboard")
 st.caption(
-    "Evaluating agreement, scoring reliability and bias "
-    "across LLM judges and prompt strategies."
+    "Evaluation of LLM judges for automated code auditing"
 )
 
 
 # --------------------------------------------------
-# DATA LOADING FUNCTIONS
+# DATA LOADING
 # --------------------------------------------------
 
-def load_csv(filename, folder=RESULTS_DIR):
-    """Load a CSV file if it exists."""
-
-    path = folder / filename
-
-    if not path.exists():
-        return None
-
-    try:
+@st.cache_data
+def load_csv(path):
+    if path.exists():
         return pd.read_csv(path)
-    except (pd.errors.ParserError, UnicodeDecodeError) as error:
-        st.error(f"Could not read {filename}: {error}")
-        return None
-
-
-def load_agreement():
-    """Load agreement metrics, supporting both filenames."""
-
-    for filename in ["metrics.csv", "agreement_metrics.csv"]:
-        data = load_csv(filename)
-        if data is not None:
-            return data
-
     return None
 
 
+@st.cache_data
+def load_json(path):
+    if not path.exists():
+        return None
+
+    with open(path, "r", encoding="utf-8") as file:
+        return json.load(file)
+
+
 def show_dataframe(data):
-    """Display a dataframe safely."""
-
-    if data is None or data.empty:
-        st.info("No records are available.")
-    else:
+    if data is not None and not data.empty:
         st.dataframe(data, use_container_width=True)
+    else:
+        st.info("No data available for this section.")
 
 
-def show_missing_message(filename):
-    """Display a consistent missing-file message."""
-
-    st.info(
-        f"{filename} is not available yet. "
-        "Results will appear after the experiment data is integrated."
-    )
+def show_missing_message(message):
+    st.info(message)
 
 
-def show_dimension_charts(data):
-    """Display score charts when dimension columns exist."""
+def successful_records(data):
+    if data is None or data.empty or "status" not in data.columns:
+        return pd.DataFrame()
 
-    dimensions = [
-        "correctness_score",
-        "security_score",
-        "readability_score",
-        "efficiency_score",
+    return data[
+        data["status"].astype(str).str.lower().str.strip()
+        == "success"
+    ].copy()
+
+
+def show_saved_figures(names):
+    available = [
+        FIGURES_DIR / name
+        for name in names
+        if (FIGURES_DIR / name).exists()
     ]
 
-    available = [col for col in dimensions if col in data.columns]
-
     if not available:
-        st.info("Dimension score columns are not available.")
+        show_missing_message("No generated visualizations available.")
         return
 
-    chart_data = data[available].mean().rename(
-        lambda name: name.replace("_score", "").title()
-    )
-
-    st.bar_chart(chart_data)
+    for path in available:
+        st.subheader(path.stem.replace("_", " ").title())
+        st.image(str(path), use_container_width=True)
 
 
-def show_saved_figures():
-    """Display generated PNG visualizations."""
+def load_pairwise_successes():
+    raw = load_json(RAW_DIR / "pairwise_results.json")
 
-    if not FIGURES_DIR.exists():
-        st.info("No saved visualizations are available yet.")
-        return
+    if raw is None:
+        return pd.DataFrame()
 
-    figures = sorted(FIGURES_DIR.glob("*.png"))
+    records = raw if isinstance(raw, list) else raw.get("results", [])
 
-    if not figures:
-        st.info("No graphs have been generated yet.")
-        return
+    if not isinstance(records, list):
+        return pd.DataFrame()
 
-    for figure in figures:
-        st.subheader(figure.stem.replace("_", " ").title())
-        st.image(str(figure), use_container_width=True)
+    successful = []
+
+    for record in records:
+        if not isinstance(record, dict):
+            continue
+
+        if str(record.get("status", "")).lower() != "success":
+            continue
+
+        successful.append(record)
+
+    return pd.json_normalize(successful) if successful else pd.DataFrame()
+
+
+# --------------------------------------------------
+# LOAD ACTUAL EXPERIMENT DATA
+# --------------------------------------------------
+
+pointwise = load_csv(
+    PROCESSED_DIR / "pointwise_predictions.csv"
+)
+
+prompt_comparison = load_csv(
+    PROCESSED_DIR / "prompt_comparison_predictions.csv"
+)
+
+metrics = load_csv(
+    RESULTS_DIR / "metrics.csv"
+)
+
+adversarial = load_csv(
+    RESULTS_DIR / "adversarial_bias.csv"
+)
+
+position = load_csv(
+    RESULTS_DIR / "position_bias.csv"
+)
+
+pointwise_success = successful_records(pointwise)
+prompt_success = successful_records(prompt_comparison)
+pairwise_success = load_pairwise_successes()
 
 
 # --------------------------------------------------
 # SIDEBAR NAVIGATION
 # --------------------------------------------------
 
-st.sidebar.header("Dashboard Navigation")
+sections = [
+    "Project Overview",
+    "Code Evaluation Results",
+    "Pointwise Evaluation",
+    "Pairwise Comparison",
+    "LLM Judge Comparison",
+    "Prompt Strategy Comparison",
+    "Human vs LLM Agreement",
+    "Bias Analysis",
+    "Metrics and Visualizations",
+]
 
-section = st.sidebar.radio(
-    "Select a section",
-    [
-        "Project Overview",
-        "Code Evaluation Results",
-        "Pointwise Evaluation",
-        "Pairwise Comparison",
-        "LLM Judge Comparison",
-        "Prompt Strategy Comparison",
-        "Human vs LLM Agreement",
-        "Bias Analysis",
-        "Metrics and Visualizations",
-    ],
+selected = st.sidebar.radio(
+    "Navigate Dashboard",
+    sections,
 )
+
+st.sidebar.divider()
+st.sidebar.caption("LLM Judge Reliability Project")
 
 
 # --------------------------------------------------
 # 1. PROJECT OVERVIEW
 # --------------------------------------------------
 
-if section == "Project Overview":
+if selected == "Project Overview":
 
     st.header("Project Overview")
 
     st.markdown(
         """
-        This project evaluates the reliability of Large Language
-        Models when used as automated code judges.
+        This project evaluates the reliability of LLM-based judges
+        for automated code auditing.
 
-        The evaluation focuses on four dimensions:
+        The experiments investigate:
 
-        - Correctness
-        - Security
-        - Readability
-        - Efficiency
-
-        It also investigates adversarial, self-enhancement,
-        position and verbosity biases.
+        - Pointwise code evaluation
+        - Pairwise code comparison
+        - Judge-to-judge differences
+        - Prompt strategy effectiveness
+        - Human-LLM agreement
+        - Adversarial and position bias
         """
     )
 
-    predictions = load_csv("predictions.csv")
-    agreement = load_agreement()
+    total_attempts = (
+        len(pointwise) if pointwise is not None else 0
+    )
+
+    successful_count = len(pointwise_success)
+
+    failed_count = total_attempts - successful_count
 
     col1, col2, col3 = st.columns(3)
 
-    if predictions is not None:
-        col1.metric("Total Predictions", len(predictions))
+    col1.metric("Pointwise Attempts", total_attempts)
+    col2.metric("Successful Evaluations", successful_count)
+    col3.metric("Failed Evaluations", failed_count)
 
-        if "judge_name" in predictions.columns:
-            col2.metric(
-                "Number of Judges",
-                predictions["judge_name"].nunique(),
-            )
+    st.subheader("Experiment Data Sources")
 
-        if "prompt_strategy" in predictions.columns:
-            col3.metric(
-                "Prompt Strategies",
-                predictions["prompt_strategy"].nunique(),
-            )
-    else:
-        col1.metric("Total Predictions", "Pending")
-        col2.metric("Number of Judges", "Pending")
-        col3.metric("Prompt Strategies", "Pending")
+    source_status = pd.DataFrame({
+        "Data Source": [
+            "Pointwise Predictions",
+            "Prompt Comparison Predictions",
+            "Pairwise Experiment",
+            "Evaluation Metrics",
+            "Adversarial Bias",
+            "Position Bias",
+        ],
+        "Available": [
+            pointwise is not None,
+            prompt_comparison is not None,
+            (RAW_DIR / "pairwise_results.json").exists(),
+            metrics is not None,
+            adversarial is not None,
+            position is not None,
+        ],
+    })
 
-    st.subheader("Agreement Results")
-
-    if agreement is None:
-        show_missing_message("metrics.csv")
-    else:
-        show_dataframe(agreement)
-
-    st.subheader("Project Data Status")
-
-    for filename in [
-        "predictions.csv",
-        "pairwise_results.csv",
-        "metrics.csv",
-    ]:
-        status = "Available" if (RESULTS_DIR / filename).exists() else "Pending"
-        st.write(f"**{filename}:** {status}")
+    show_dataframe(source_status)
 
 
 # --------------------------------------------------
 # 2. CODE EVALUATION RESULTS
 # --------------------------------------------------
 
-elif section == "Code Evaluation Results":
+elif selected == "Code Evaluation Results":
 
     st.header("Code Evaluation Results")
 
-    predictions = load_csv("predictions.csv")
-
-    if predictions is None:
-        show_missing_message("predictions.csv")
-
+    if pointwise is None:
+        show_missing_message("Pointwise prediction data not found.")
     else:
-        st.subheader("Prediction Records")
-        show_dataframe(predictions)
+        st.subheader("Evaluation Status")
 
-        st.subheader("Dimension Scores")
-        show_dimension_charts(predictions)
-
-        if "overall_verdict" in predictions.columns:
-            st.subheader("Overall Verdict Distribution")
-            st.bar_chart(
-                predictions["overall_verdict"]
+        if "status" in pointwise.columns:
+            status_counts = (
+                pointwise["status"]
                 .value_counts()
+                .rename_axis("Status")
+                .reset_index(name="Count")
             )
+
+            show_dataframe(status_counts)
+
+        st.subheader("Successful Evaluations")
+        show_dataframe(pointwise_success)
+
+        if "overall_verdict" in pointwise_success.columns:
+            st.subheader("Overall Verdict Distribution")
+
+            verdict_counts = (
+                pointwise_success["overall_verdict"]
+                .value_counts()
+                .rename_axis("Verdict")
+                .reset_index(name="Count")
+            )
+
+            show_dataframe(verdict_counts)
 
 
 # --------------------------------------------------
 # 3. POINTWISE EVALUATION
 # --------------------------------------------------
 
-elif section == "Pointwise Evaluation":
+elif selected == "Pointwise Evaluation":
 
     st.header("Pointwise Evaluation")
 
-    predictions = load_csv("predictions.csv")
-
-    if predictions is None:
-        show_missing_message("predictions.csv")
-
+    if pointwise_success.empty:
+        show_missing_message(
+            "No successful pointwise evaluations are available."
+        )
     else:
         st.write(
-            "Pointwise evaluation examines how each AI judge "
-            "scores an individual code sample."
+            f"Successful pointwise evaluations: "
+            f"{len(pointwise_success)}"
         )
 
-        filters = predictions.copy()
+        if "judge_name" in pointwise_success.columns:
+            st.subheader("Evaluations by Judge")
 
-        if "judge_name" in filters.columns:
-            judges = sorted(filters["judge_name"].dropna().unique())
-            selected_judge = st.selectbox("Select Judge", ["All"] + judges)
-
-            if selected_judge != "All":
-                filters = filters[
-                    filters["judge_name"] == selected_judge
-                ]
-
-        if "prompt_strategy" in filters.columns:
-            strategies = sorted(
-                filters["prompt_strategy"].dropna().unique()
-            )
-            selected_strategy = st.selectbox(
-                "Select Prompt Strategy",
-                ["All"] + strategies,
+            judge_counts = (
+                pointwise_success["judge_name"]
+                .value_counts()
+                .rename_axis("Judge Alias")
+                .reset_index(name="Successful Evaluations")
             )
 
-            if selected_strategy != "All":
-                filters = filters[
-                    filters["prompt_strategy"] == selected_strategy
-                ]
+            show_dataframe(judge_counts)
 
-        show_dataframe(filters)
-
-        st.subheader("Dimension Score Distribution")
-        show_dimension_charts(filters)
+        st.subheader("Pointwise Prediction Records")
+        show_dataframe(pointwise_success)
 
 
 # --------------------------------------------------
 # 4. PAIRWISE COMPARISON
 # --------------------------------------------------
 
-elif section == "Pairwise Comparison":
+elif selected == "Pairwise Comparison":
 
     st.header("Pairwise Comparison")
 
-    pairwise = load_csv("pairwise_results.csv")
+    st.caption(
+        "Pairwise results are loaded from the raw experiment JSON."
+    )
 
-    if pairwise is None:
-        show_missing_message("pairwise_results.csv")
-
+    if pairwise_success.empty:
+        show_missing_message(
+            "No successful pairwise comparison records found."
+        )
     else:
-        st.write(
-            "Pairwise evaluation compares two code submissions "
-            "and records which submission the judge prefers."
+        st.metric(
+            "Successful Pairwise Comparisons",
+            len(pairwise_success),
         )
 
-        show_dataframe(pairwise)
+        show_dataframe(pairwise_success)
 
-        if "preferred_submission" in pairwise.columns:
-            st.subheader("Submission Preference Distribution")
-            st.bar_chart(
-                pairwise["preferred_submission"].value_counts()
-            )
+        st.warning(
+            "The current pairwise experiment contains comparisons "
+            "for the same original/adversarial sample pair. "
+            "It does not contain reversed presentation-order pairs, "
+            "so it cannot establish position bias."
+        )
 
 
 # --------------------------------------------------
 # 5. LLM JUDGE COMPARISON
 # --------------------------------------------------
 
-elif section == "LLM Judge Comparison":
+elif selected == "LLM Judge Comparison":
 
     st.header("LLM Judge Comparison")
 
-    predictions = load_csv("predictions.csv")
-
-    if predictions is None:
-        show_missing_message("predictions.csv")
-
-    elif "judge_name" not in predictions.columns:
-        st.warning("The judge_name column is missing.")
-
+    if pointwise_success.empty:
+        show_missing_message("No successful judge results available.")
     else:
-        score_columns = [
-            "correctness_score",
-            "security_score",
-            "readability_score",
-            "efficiency_score",
-        ]
+        st.subheader("Successful Evaluations by Judge")
 
-        available = [
-            col for col in score_columns
-            if col in predictions.columns
-        ]
+        if "judge_name" in pointwise_success.columns:
+            judge_summary = (
+                pointwise_success.groupby("judge_name")
+                .size()
+                .reset_index(name="Successful Evaluations")
+            )
 
-        if not available:
-            st.info("No dimension score columns are available.")
-        else:
-            comparison = predictions.groupby("judge_name")[
-                available
-            ].mean()
+            show_dataframe(judge_summary)
 
-            st.subheader("Average Scores by Judge")
-            st.dataframe(comparison, use_container_width=True)
-            st.bar_chart(comparison)
+        st.subheader("Model Comparison Visualization")
+
+        show_saved_figures([
+            "model_comparison.png",
+            "dimension_scores.png",
+        ])
+
+        st.caption(
+            "Judge names represent experiment aliases. "
+            "Different aliases should not automatically be treated "
+            "as independent underlying models."
+        )
 
 
 # --------------------------------------------------
 # 6. PROMPT STRATEGY COMPARISON
 # --------------------------------------------------
 
-elif section == "Prompt Strategy Comparison":
+elif selected == "Prompt Strategy Comparison":
 
     st.header("Prompt Strategy Comparison")
 
-    predictions = load_csv("predictions.csv")
-
-    if predictions is None:
-        show_missing_message("predictions.csv")
-
-    elif "prompt_strategy" not in predictions.columns:
-        st.warning("The prompt_strategy column is missing.")
-
+    if prompt_success.empty:
+        show_missing_message(
+            "No successful prompt comparison records available."
+        )
     else:
-        score_columns = [
-            "correctness_score",
-            "security_score",
-            "readability_score",
-            "efficiency_score",
-        ]
+        st.metric(
+            "Successful Prompt Evaluations",
+            len(prompt_success),
+        )
 
-        available = [
-            col for col in score_columns
-            if col in predictions.columns
-        ]
+        if "prompt_strategy" in prompt_success.columns:
+            strategy_summary = (
+                prompt_success.groupby("prompt_strategy")
+                .size()
+                .reset_index(name="Successful Evaluations")
+            )
 
-        if available:
-            comparison = predictions.groupby(
-                "prompt_strategy"
-            )[available].mean()
+            st.subheader("Evaluations by Prompt Strategy")
+            show_dataframe(strategy_summary)
 
-            st.subheader("Average Scores by Prompt Strategy")
-            st.dataframe(comparison, use_container_width=True)
-            st.bar_chart(comparison)
-        else:
-            st.info("No dimension score columns are available.")
+        st.subheader("Prompt Strategy Visualization")
+
+        show_saved_figures([
+            "prompt_strategy_comparison.png",
+        ])
+
+        st.warning(
+            "The current prompt comparison experiment uses only "
+            "sample S001 across the strategies. Results are exploratory "
+            "and are not sufficient to establish general superiority."
+        )
 
 
 # --------------------------------------------------
 # 7. HUMAN VS LLM AGREEMENT
 # --------------------------------------------------
 
-elif section == "Human vs LLM Agreement":
+elif selected == "Human vs LLM Agreement":
 
     st.header("Human vs LLM Agreement")
 
-    agreement = load_agreement()
-
-    if agreement is None:
-        show_missing_message("metrics.csv")
-
+    if metrics is None:
+        show_missing_message("Evaluation metrics file not found.")
     else:
-        human_data = agreement[
-            agreement["reference_type"] == "human"
-        ] if "reference_type" in agreement.columns else pd.DataFrame()
+        if "reference_type" in metrics.columns:
+            human_metrics = metrics[
+                metrics["reference_type"] == "human"
+            ]
 
-        if human_data.empty:
-            st.info(
-                "Human agreement results are not available yet."
-            )
+            ground_truth_metrics = metrics[
+                metrics["reference_type"] == "ground_truth"
+            ]
         else:
-            show_dataframe(human_data)
+            human_metrics = pd.DataFrame()
+            ground_truth_metrics = metrics
 
-            if "dimension" in human_data.columns:
-                dimensions = human_data["dimension"].dropna().unique()
-                selected_dimension = st.selectbox(
-                    "Select Dimension",
-                    dimensions,
-                )
+        st.subheader("Human vs LLM")
 
-                filtered = human_data[
-                    human_data["dimension"] == selected_dimension
-                ]
-            else:
-                filtered = human_data
+        show_dataframe(human_metrics)
 
-            if "cohens_kappa" in filtered.columns:
-                st.subheader("Cohen's Kappa")
-                st.bar_chart(
-                    filtered.set_index("judge_name")["cohens_kappa"]
-                )
+        st.subheader("Ground Truth vs LLM")
 
-            if "rmse" in filtered.columns:
-                st.subheader("RMSE")
-                st.bar_chart(
-                    filtered.set_index("judge_name")["rmse"]
-                )
+        show_dataframe(ground_truth_metrics)
+
+        st.subheader("Agreement Visualizations")
+
+        show_saved_figures([
+            "cohens_kappa.png",
+            "rmse_comparison.png",
+            "human_llm_agreement.png",
+        ])
+
+        st.warning(
+            "Human agreement uses one human reviewer and limited "
+            "overlap between human annotations and successful LLM "
+            "predictions. Cohen's Kappa may be undefined for some "
+            "constant or degenerate score distributions; NaN is not "
+            "a zero agreement score."
+        )
 
 
 # --------------------------------------------------
 # 8. BIAS ANALYSIS
 # --------------------------------------------------
 
-elif section == "Bias Analysis":
+elif selected == "Bias Analysis":
 
     st.header("Bias Analysis")
 
-    bias_files = {
-        "Adversarial Bias": "adversarial_bias.csv",
-        "Self-Enhancement Bias": "self_enhancement_bias.csv",
-        "Position Bias": "position_bias.csv",
-        "Verbosity Bias": "verbosity_bias.csv",
-    }
+    st.subheader("Adversarial Bias")
 
-    for title, filename in bias_files.items():
+    if adversarial is None:
+        show_missing_message(
+            "Adversarial bias results are not available."
+        )
+    else:
+        show_dataframe(adversarial)
 
-        st.subheader(title)
+    st.subheader("Position Bias")
 
-        bias_data = load_csv(filename, BIAS_DIR)
+    if position is None:
+        show_missing_message(
+            "Position bias results are not available."
+        )
+    else:
+        show_dataframe(position)
 
-        if bias_data is None:
-            bias_data = load_csv(filename)
+        show_saved_figures([
+            "position_bias.png",
+        ])
 
-        if bias_data is None:
-            show_missing_message(filename)
-        else:
-            show_dataframe(bias_data)
+    st.subheader("Other Bias Experiments")
+
+    st.info(
+        "Self-enhancement bias cannot currently be measured because "
+        "generator-model information is unavailable."
+    )
+
+    st.info(
+        "Verbosity bias cannot currently be measured because "
+        "validated concise-versus-verbose experiment data is unavailable."
+    )
+
+    st.caption(
+        "Bias results are exploratory. Successful original/adversarial "
+        "pairs and reversed-order pairs are limited."
+    )
 
 
 # --------------------------------------------------
 # 9. METRICS AND VISUALIZATIONS
 # --------------------------------------------------
 
-elif section == "Metrics and Visualizations":
+elif selected == "Metrics and Visualizations":
 
     st.header("Metrics and Visualizations")
 
-    agreement = load_agreement()
+    st.subheader("Evaluation Metrics")
 
-    if agreement is not None:
-        st.subheader("Agreement Metrics")
-        show_dataframe(agreement)
-
+    if metrics is None:
+        show_missing_message("Metrics file not found.")
     else:
-        show_missing_message("metrics.csv")
+        show_dataframe(metrics)
 
-    st.divider()
+    st.subheader("Adversarial Verdict Flip Rate")
 
-    st.subheader("Generated Graphs")
-    show_saved_figures()
+    if adversarial is not None:
+        show_dataframe(adversarial)
 
+    st.subheader("Generated Visualizations")
 
-# --------------------------------------------------
-# SIDEBAR FOOTER
-# --------------------------------------------------
-
-st.sidebar.divider()
-
-st.sidebar.caption(
-    "LLM-as-a-Judge Reliability Research Project"
-)
+    show_saved_figures([
+        "cohens_kappa.png",
+        "rmse_comparison.png",
+        "verdict_flip_rate.png",
+        "position_bias.png",
+        "model_comparison.png",
+        "prompt_strategy_comparison.png",
+        "human_llm_agreement.png",
+        "dimension_scores.png",
+    ])

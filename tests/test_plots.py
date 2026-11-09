@@ -35,7 +35,9 @@ self_bias = pd.DataFrame({
 position = pd.DataFrame({
     "judge_name": ["Gemini"],
     "prompt_strategy": ["baseline"],
-    "position_flip_rate": [20.0],
+    "direct_reversal_rate": [20.0],
+    "tie_change_rate": [10.0],
+    "outcome_change_rate": [30.0],
 })
 
 verbosity = pd.DataFrame({

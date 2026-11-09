@@ -59,15 +59,17 @@ def calculate_cohens_kappa(
     _validate_scores(human_scores, "Human scores")
     _validate_scores(llm_scores, "LLM scores")
 
-    return float(
-        cohen_kappa_score(
+    
+    kappa = cohen_kappa_score(
             human_scores,
             llm_scores,
             labels=[1, 2, 3, 4],
             weights="quadratic",
-        )
     )
-
+    if kappa != kappa:  # Checks for NaN
+        return float("nan")
+    return float(kappa)
+    
 
 def calculate_rmse(
     reference_scores: Sequence,

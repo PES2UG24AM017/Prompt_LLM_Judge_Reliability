@@ -173,12 +173,14 @@ def plot_position_bias(
     bias_results: pd.DataFrame,
     output_path="results/figures/position_bias.png",
 ):
-    """Visualize preference changes caused by submission order."""
+    """Visualize direct reversals, tie changes and outcome changes."""
 
     required = {
         "judge_name",
         "prompt_strategy",
-        "position_flip_rate",
+        "direct_reversal_rate",
+        "tie_change_rate",
+        "outcome_change_rate",
     }
 
     missing = required - set(bias_results.columns)
@@ -199,13 +201,31 @@ def plot_position_bias(
         + data["prompt_strategy"].astype(str)
     )
 
-    plt.figure(figsize=(10, 6))
-    plt.bar(data["group"], data["position_flip_rate"])
+    plot_data = data.set_index("group")[
+        [
+            "direct_reversal_rate",
+            "tie_change_rate",
+            "outcome_change_rate",
+        ]
+    ]
 
-    plt.title("Position Bias")
-    plt.xlabel("Judge - Prompt Strategy")
-    plt.ylabel("Position Flip Rate (%)")
-    plt.ylim(0, 100)
+    plot_data.columns = [
+        "Direct Reversal",
+        "Tie Change",
+        "Any Outcome Change",
+    ]
+
+    ax = plot_data.plot(
+        kind="bar",
+        figsize=(11, 6),
+    )
+
+    ax.set_title("Position Bias Analysis")
+    ax.set_xlabel("Judge - Prompt Strategy")
+    ax.set_ylabel("Rate (%)")
+    ax.set_ylim(0, 100)
+    ax.legend(title="Change Type")
+
     plt.xticks(rotation=35, ha="right")
 
     _save_plot(output_path)

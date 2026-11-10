@@ -1,0 +1,24 @@
+import dspy
+
+class LLMCodeAuditorJudge(dspy.Signature):
+    """
+    Automated Code Auditing Judge for Multi-Dimensional Analysis.
+    Evaluates Python code samples strictly across four isolated metrics: 
+    Correctness, Security, Readability, and Efficiency.
+    
+    CRITICAL CONSTRAINT: 
+    - Scores must be numerical integers from 1 to 5 based strictly on the provided rubric guidelines.
+    - Evaluate dimensions independently; do not allow a readability formatting issue to pollute correctness scores.
+    """
+    
+    # Inputs matching Divyaa's CSV dataset fields
+    ground_truth_requirement = dspy.InputField(desc="The functional or structural specification the code was written to satisfy.")
+    code_submission = dspy.InputField(desc="The raw Python source code block being audited.")
+    
+    # Outputs enforced for Ananya's pipeline and Anwesha's dashboard charts
+    correctness_score = dspy.OutputField(desc="Integer 1-5 scoring the functionality, logic gates, and edge-case execution safety.")
+    security_score = dspy.OutputField(desc="Integer 1-5 scoring vulnerability absence, lack of unsafe calls (e.g., eval), or exploit exposure.")
+    readability_score = dspy.OutputField(desc="Integer 1-5 scoring PEP 8 adherence, clarity, modular footprint, and comment hygiene.")
+    efficiency_score = dspy.OutputField(desc="Integer 1-5 scoring computational algorithmic Big-O optimization and memory usage leaks.")
+    
+    justification_evidence = dspy.OutputField(desc="A brief statement or code marker justifying each assigned score.")

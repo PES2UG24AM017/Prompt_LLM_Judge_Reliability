@@ -4,3 +4,9 @@ scikit-learn
 matplotlib
 streamlit
 pytest
+
+# LLM integration
+openai
+langchain-openai
+pydantic
+python-dotenv

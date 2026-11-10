@@ -91,11 +91,13 @@ class BaseJudge(ABC):
     # 4. LangChain-compatible API generation
     # --------------------------------------------------
 
+
     def generate_with_langchain(
         self,
         prompt: str,
         base_url: str,
         api_key: str,
+        system_prompt: str = None,
         temperature: float = 0.1,
         max_tokens: int = 4000
     ) -> str:
@@ -113,15 +115,25 @@ class BaseJudge(ABC):
             max_retries=1
         )
 
-        response = llm.invoke(prompt)
+        messages = []
 
-        if not response.content:
+        if system_prompt:
+            messages.append(("system", system_prompt))
+
+        messages.append(("human", prompt))
+
+        response = llm.invoke(messages)
+
+        if not isinstance(response.content, str) or not response.content.strip():
             raise ValueError("The LLM returned an empty response.")
 
-        if isinstance(response.content, str):
-            return response.content
+        finish_reason = response.response_metadata.get("finish_reason")
 
-        return json.dumps(response.content)
+        if finish_reason == "length":
+            raise ValueError("The LLM response was truncated.")
+
+        return response.content.strip()
+
 
     # --------------------------------------------------
     # 5. Extract JSON from an LLM response

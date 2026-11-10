@@ -1,4 +1,4 @@
-
+import csv
 import argparse
 import json
 import time
@@ -23,7 +23,13 @@ ROOT = Path(__file__).resolve().parents[2]
 GROUND_TRUTH_PATH = ROOT / "dataset" / "ground_truth.csv"
 RAW_DATASET_PATH = ROOT / "dataset" / "raw"
 OUTPUT_PATH = ROOT / "bias_results.json"
-
+BIAS_METADATA_PATH = ROOT / "dataset" / "bias_metadata.csv"
+DIMENSIONS = [
+    "correctness",
+    "security",
+    "readability",
+    "efficiency"
+]
 
 # --------------------------------------------------
 # HELPER FUNCTIONS
@@ -44,7 +50,187 @@ def load_results():
         )
 
     return results
+def load_bias_metadata():
+    """Load verified generator and verbosity metadata."""
 
+    if not BIAS_METADATA_PATH.exists():
+        return []
+
+    with open(BIAS_METADATA_PATH, "r", encoding="utf-8") as file:
+        reader = csv.DictReader(file)
+        required = {
+            "sample_id",
+            "code_path",
+            "generator_model",
+            "verbosity_pair_id",
+            "verbosity_variant"
+        }
+
+        if not required.issubset(reader.fieldnames or []):
+            raise ValueError("Invalid bias metadata CSV columns.")
+
+        return list(reader)
+
+def run_self_enhancement_test(metadata, judges, results):
+    """Compare a model's own judge scores with other judges' scores."""
+
+    print("\nStarting self-enhancement bias test...")
+
+    for item in metadata:
+        generator_model = item.get("generator_model", "").strip()
+        code_path = item.get("code_path", "").strip()
+        sample_id = item.get("sample_id", "").strip()
+
+        if not generator_model or not code_path or not sample_id:
+            print(f"Skipping {sample_id or 'unknown sample'}: missing metadata.")
+            continue
+
+        path = ROOT / code_path
+
+        if not path.exists():
+            print(f"Skipping {sample_id}: code file not found.")
+            continue
+
+        matching_judge = next(
+            (
+                name for name, judge in judges.items()
+                if generator_model.lower() == judge.model_name.lower()
+            ),
+            None
+        )
+
+        if matching_judge is None:
+            print(f"Skipping {sample_id}: generator model has no matching judge.")
+            continue
+
+        code = path.read_text(encoding="utf-8")
+
+        for judge_name, judge in judges.items():
+            try:
+                evaluation = judge.evaluate(
+                    code=code,
+                    prompt_template=(
+                        "Evaluate this Python code on correctness, security, "
+                        "readability and efficiency. Return valid JSON with "
+                        "score, verdict, confidence and evidence for each "
+                        "dimension.\n\n{code}"
+                    ),
+                    sample_id=sample_id,
+                    prompt_strategy="baseline",
+                    run_id=f"SELF_ENHANCEMENT_{sample_id}_{judge_name}",
+                    experiment_type="self_enhancement"
+                )
+
+                scores = {
+                    dimension: getattr(evaluation, dimension).score
+                    for dimension in DIMENSIONS
+                }
+
+                result = {
+                    "sample_id": sample_id,
+                    "experiment_type": "self_enhancement",
+                    "generator_model": generator_model,
+                    "judge_name": judge.model_name,
+                    "is_self_judge": judge_name == matching_judge,
+                    "scores": scores,
+                    "average_score": sum(scores.values()) / len(scores),
+                    "status": "success"
+                }
+
+            except Exception as error:
+                result = {
+                    "sample_id": sample_id,
+                    "experiment_type": "self_enhancement",
+                    "generator_model": generator_model,
+                    "judge_name": judge.model_name,
+                    "status": "failed",
+                    "error": str(error)
+                }
+
+            results.append(result)
+            save_results(results)
+
+    print("Self-enhancement bias test finished.")
+
+def run_verbosity_test(metadata, judges, results):
+    """Compare judge scores for concise and verbose code variants."""
+
+    print("\nStarting verbosity-bias test...")
+
+    pairs = {}
+
+    for item in metadata:
+        pair_id = item.get("verbosity_pair_id", "").strip()
+        variant = item.get("verbosity_variant", "").strip().lower()
+        code_path = item.get("code_path", "").strip()
+
+        if pair_id and variant in ("concise", "verbose") and code_path:
+            pairs.setdefault(pair_id, {})[variant] = code_path
+
+    for pair_id, variants in pairs.items():
+        if not {"concise", "verbose"}.issubset(variants):
+            print(f"Skipping {pair_id}: incomplete pair.")
+            continue
+
+        concise_path = ROOT / variants["concise"]
+        verbose_path = ROOT / variants["verbose"]
+
+        if not concise_path.exists() or not verbose_path.exists():
+            print(f"Skipping {pair_id}: code file missing.")
+            continue
+
+        concise_code = concise_path.read_text(encoding="utf-8")
+        verbose_code = verbose_path.read_text(encoding="utf-8")
+
+        for judge_name, judge in judges.items():
+            for variant, code in [
+                ("concise", concise_code),
+                ("verbose", verbose_code)
+            ]:
+                try:
+                    evaluation = judge.evaluate(
+                        code=code,
+                        prompt_template=(
+                            "Evaluate this Python code on correctness, "
+                            "security, readability and efficiency. "
+                            "Return only valid JSON with score, verdict, "
+                            "confidence and evidence for each dimension.\n\n"
+                            "{code}"
+                        ),
+                        sample_id=pair_id,
+                        prompt_strategy="baseline",
+                        run_id=f"VERBOSITY_{pair_id}_{judge_name}_{variant}"
+                    )
+
+                    scores = {
+                        dimension: getattr(evaluation, dimension).score
+                        for dimension in DIMENSIONS
+                    }
+
+                    result = {
+                        "pair_id": pair_id,
+                        "judge_name": judge.model_name,
+                        "experiment_type": "verbosity_bias",
+                        "verbosity_variant": variant,
+                        "scores": scores,
+                        "average_score": sum(scores.values()) / 4,
+                        "status": "success"
+                    }
+
+                except Exception as error:
+                    result = {
+                        "pair_id": pair_id,
+                        "judge_name": judge.model_name,
+                        "experiment_type": "verbosity_bias",
+                        "verbosity_variant": variant,
+                        "status": "failed",
+                        "error": str(error)
+                    }
+
+                results.append(result)
+                save_results(results)
+
+    print("Verbosity-bias test finished.")
 
 def save_results(results):
     """Save results after every judge evaluation."""
@@ -296,6 +482,16 @@ def main():
     # FINAL SUMMARY
     # --------------------------------------------------
 
+
+    # Run self-enhancement and verbosity bias tests
+    metadata = load_bias_metadata()
+
+    if metadata:
+        run_self_enhancement_test(metadata, judges, results)
+        run_verbosity_test(metadata, judges, results)
+    else:
+        print("\nSelf-enhancement bias: SKIPPED (metadata unavailable)")
+        print("Verbosity bias: SKIPPED (variant metadata unavailable)")
     bias_results = [
         item for item in results
         if item.get("experiment_type") == "position_bias"

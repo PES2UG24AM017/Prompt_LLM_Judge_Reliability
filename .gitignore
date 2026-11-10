@@ -5,6 +5,7 @@ venv/
 # Environment variables and API secrets
 .env
 .env.*
+!.env.example
 
 # Python cache
 __pycache__/
@@ -31,3 +32,6 @@ prompt_comparison_results.json
 bias_results.json
 pointwise_results_before_key_cleanup.json
 all_judges_test_results.json
+!results/
+!results/handoff/
+!results/handoff/*.json

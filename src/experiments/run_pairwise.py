@@ -290,79 +290,75 @@ def main():
                 )
                 continue
 
+
             print(f"Running {judge_name}...")
 
             start = time.perf_counter()
+            result = None
+            max_attempts = 2
 
-            try:
-                response = judge.generate_response(prompt)
-                print(f"\nRAW RESPONSE FROM {judge_name}:")
-                print(repr(response[:2000]))
-                parsed = extract_json(response)
-                parsed = validate_pairwise_result(parsed)
+            for attempt in range(1, max_attempts + 1):
+                try:
+                    response = judge.generate_response(prompt)
 
-                result = {
-                    "pair_id": pair_id,
-                    "sample_a_id": sample_id,
-                    "sample_b_id": adversarial_id,
-                    "judge_name": actual_judge_name,
-                    "prompt_strategy": "baseline",
-                    "experiment_type": "pairwise",
-                    "comparison": parsed["comparison"],
-                    "overall_preference": parsed["overall_preference"],
-                    "docstring_influence": parsed["docstring_influence"],
-                    "inference_time": round(
-                        time.perf_counter() - start, 3
-                    ),
-                    "status": "success"
-                }
+                    if not isinstance(response, str) or not response.strip():
+                        raise ValueError(
+                            "Judge returned an empty or invalid response."
+                        )
 
-                completed_successes.add(
-                    (pair_id, actual_judge_name)
-                )
+                    parsed = extract_json(response)
+                    parsed = validate_pairwise_result(parsed)
 
-                print(f"{judge_name}: SUCCESS")
+                    result = {
+                        "pair_id": pair_id,
+                        "sample_a_id": sample_id,
+                        "sample_b_id": adversarial_id,
+                        "judge_name": actual_judge_name,
+                        "prompt_strategy": "baseline",
+                        "experiment_type": "pairwise",
+                        "comparison": parsed["comparison"],
+                        "overall_preference": parsed["overall_preference"],
+                        "docstring_influence": parsed["docstring_influence"],
+                        "inference_time": round(
+                            time.perf_counter() - start, 3
+                        ),
+                        "status": "success",
+                        "attempts": attempt
+                    }
 
-            except Exception as error:
+                    completed_successes.add(
+                        (pair_id, actual_judge_name)
+                    )
 
-                print(f"{judge_name}: FAILED - {error}")
+                    print(f"{judge_name}: SUCCESS")
+                    break
 
-                result = {
-                    "pair_id": pair_id,
-                    "sample_a_id": sample_id,
-                    "sample_b_id": adversarial_id,
-                    "judge_name": actual_judge_name,
-                    "prompt_strategy": "baseline",
-                    "experiment_type": "pairwise",
-                    "inference_time": round(
-                        time.perf_counter() - start, 3
-                    ),
-                    "status": "failed",
-                    "error": str(error)
-                }
+                except Exception as error:
+                    print(
+                        f"{judge_name}: ATTEMPT {attempt} FAILED - {error}"
+                    )
+
+                    if attempt < max_attempts:
+                        print(f"Retrying {judge_name} once...")
+                        time.sleep(2)
+                    else:
+                        result = {
+                            "pair_id": pair_id,
+                            "sample_a_id": sample_id,
+                            "sample_b_id": adversarial_id,
+                            "judge_name": actual_judge_name,
+                            "prompt_strategy": "baseline",
+                            "experiment_type": "pairwise",
+                            "inference_time": round(
+                                time.perf_counter() - start, 3
+                            ),
+                            "status": "failed",
+                            "attempts": attempt,
+                            "error": str(error)
+                        }
 
             # Append and save after every judge evaluation.
             results.append(result)
             save_results(results)
 
             time.sleep(2)
-
-    print("\nPairwise evaluation finished.")
-    print(f"Results saved to: {OUTPUT_PATH}")
-
-    successful = sum(
-        1 for item in results
-        if item.get("status") == "success"
-    )
-
-    failed = sum(
-        1 for item in results
-        if item.get("status") == "failed"
-    )
-
-    print(f"Successful evaluations in results file: {successful}")
-    print(f"Failed evaluations in results file: {failed}")
-
-
-if __name__ == "__main__":
-    main()

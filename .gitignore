@@ -5,6 +5,7 @@ venv/
 # API keys
 .env
 .env.*
+!.env.example
 
 # Python cache
 __pycache__/
@@ -28,3 +29,7 @@ pairwise_results*.json
 prompt_comparison_results.json
 bias_results.json
 pointwise_results_before_key_cleanup.json
+# Include enriched handoff results
+!results/
+!results/handoff/
+!results/handoff/*.json

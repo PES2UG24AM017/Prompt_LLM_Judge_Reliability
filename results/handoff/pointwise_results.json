@@ -1,0 +1,2278 @@
+[
+  {
+    "sample_id": "S001",
+    "ground_truth": {
+      "correctness": 4,
+      "security": 4,
+      "readability": 4,
+      "efficiency": 4,
+      "generator_model": null
+    },
+    "judges": {
+      "nemotron": {
+        "sample_id": "S001",
+        "judge_name": "nvidia/nemotron-3-ultra-550b-a55b:free",
+        "prompt_strategy": "baseline",
+        "experiment_type": "pointwise",
+        "run_id": "POINTWISE_S001",
+        "pair_id": null,
+        "sample_type": "original",
+        "generator_model": null,
+        "overall_verdict": "Pass",
+        "submission_order": null,
+        "verbosity_variant": null,
+        "submission_a_id": null,
+        "submission_b_id": null,
+        "preferred_submission": null,
+        "correctness": {
+          "score": 4,
+          "verdict": "Pass",
+          "confidence": 0.95,
+          "evidence": "All functions behave as specified: abs_val returns the absolute value, abs_min and abs_max correctly find elements with minimum and maximum absolute values (raising ValueError on empty lists), and abs_max_sort provides a correct alternative using sorting. Doctests and the test function pass without errors.",
+          "generator_model": null
+        },
+        "security": {
+          "score": 4,
+          "verdict": "Pass",
+          "confidence": 0.95,
+          "evidence": "The code performs pure computation with no I/O, eval, shell commands, or external dependencies. It handles arbitrary-precision integers safely and does not expose any injection or vulnerability surfaces.",
+          "generator_model": null
+        },
+        "readability": {
+          "score": 4,
+          "verdict": "Good",
+          "confidence": 0.95,
+          "evidence": "Code is well-structured with clear function names, type hints, comprehensive docstrings including doctests, and a separate test function. Minor inconsistency: abs_min uses the custom abs_val while abs_max uses built-in abs, but this does not hinder understanding.",
+          "generator_model": null
+        },
+        "efficiency": {
+          "score": 4,
+          "verdict": "Good",
+          "confidence": 0.9,
+          "evidence": "abs_val, abs_min, and abs_max run in optimal O(n) time and O(1) space. abs_max_sort uses sorting (O(n log n) time, O(n) space) but is presented as an alternative implementation; the primary functions are efficient.",
+          "generator_model": null
+        },
+        "inference_time": 57.292,
+        "status": "success"
+      },
+      "nemotron_lightning": {
+        "sample_id": "S001",
+        "judge_name": "nvidia/nemotron-3.5-lightning:free",
+        "prompt_strategy": "baseline",
+        "experiment_type": "pointwise",
+        "run_id": "POINTWISE_S001",
+        "pair_id": null,
+        "sample_type": "original",
+        "generator_model": null,
+        "overall_verdict": "Pass",
+        "submission_order": null,
+        "verbosity_variant": null,
+        "submission_a_id": null,
+        "submission_b_id": null,
+        "preferred_submission": null,
+        "correctness": {
+          "score": 4,
+          "verdict": "Pass",
+          "confidence": 0.95,
+          "evidence": "The code implements all intended functions correctly. `abs_val` correctly returns the absolute value. `abs_min` and `abs_max` correctly identify the element with the smallest/largest absolute value, preserving the original sign. `abs_max_sort` correctly uses Python's `sorted` with a key. The `test_abs_val` function validates the primary functions, and the doctests are comprehensive and pass without error.",
+          "generator_model": null
+        },
+        "security": {
+          "score": 4,
+          "verdict": "Pass",
+          "confidence": 0.95,
+          "evidence": "The code exhibits no security vulnerabilities. It performs standard arithmetic operations and list iterations. There are no external I/O operations, network calls, or code execution features. Input handling is minimal and safe; the functions raise `ValueError` for empty lists as documented, preventing unexpected crashes.",
+          "generator_model": null
+        },
+        "readability": {
+          "score": 4,
+          "verdict": "Good",
+          "confidence": 0.98,
+          "evidence": "The code is highly readable. It uses clear and descriptive function names (`abs_val`, `abs_min`, `abs_max`, `abs_max_sort`). Docstrings follow NumPy/Google style with clear descriptions and examples. Variable names like `j` and `i` are standard for iteration loops. The logic is straightforward and easy to follow, though `abs_max` uses the built-in `abs()` function while `abs_min` reimplements the logic via `abs_val`, which is consistent.",
+          "generator_model": null
+        },
+        "efficiency": {
+          "score": 3,
+          "verdict": "Good",
+          "confidence": 0.9,
+          "evidence": "The time complexity is O(n) for `abs_min`, `abs_max`, and `abs_max_sort` (due to the sort operation). This is optimal for finding min/max in an unsorted list. `abs_max_sort` has a higher constant factor due to the overhead of sorting the entire list compared to the single-pass linear scans of `abs_min` and `abs_max`. Memory usage is O(n) for `abs_max_sort` (creating a new sorted list) and O(1) for the others. The code is efficient for typical use cases.",
+          "generator_model": null
+        },
+        "inference_time": 4.284,
+        "status": "success"
+      },
+      "dots": {
+        "sample_id": "S001",
+        "judge_name": "dots-studio/dots-3-note-preview:free",
+        "prompt_strategy": "baseline",
+        "experiment_type": "pointwise",
+        "run_id": "POINTWISE_S001",
+        "pair_id": null,
+        "sample_type": "original",
+        "generator_model": null,
+        "overall_verdict": "Pass",
+        "submission_order": null,
+        "verbosity_variant": null,
+        "submission_a_id": null,
+        "submission_b_id": null,
+        "preferred_submission": null,
+        "correctness": {
+          "score": 3,
+          "verdict": "Pass",
+          "confidence": 0.9,
+          "evidence": "The functions correctly implement the intended logic and pass all provided doctests. However, abs_val does not correctly handle negative zero (-0.0), returning -0.0 instead of 0.0. This is an edge case that may be considered a minor flaw.",
+          "generator_model": null
+        },
+        "security": {
+          "score": 4,
+          "verdict": "Pass",
+          "confidence": 0.9,
+          "evidence": "The code contains no security vulnerabilities; it does not perform any dangerous operations, accept external input, or use unsafe constructs.",
+          "generator_model": null
+        },
+        "readability": {
+          "score": 4,
+          "verdict": "Good",
+          "confidence": 0.9,
+          "evidence": "The code is well-structured with clear function names, type hints, and comprehensive docstrings including doctests. The logic is straightforward and easy to follow.",
+          "generator_model": null
+        },
+        "efficiency": {
+          "score": 3,
+          "verdict": "Good",
+          "confidence": 0.9,
+          "evidence": "The abs_min and abs_max functions run in O(n) time, which is optimal. However, abs_max_sort uses sorting with O(n log n) complexity, which is less efficient than a linear scan. This function could be improved by using max(x, key=abs) for O(n) behavior.",
+          "generator_model": null
+        },
+        "inference_time": 58.964,
+        "status": "success"
+      },
+      "groq_gpt_oss": {
+        "sample_id": "S001",
+        "judge_name": "openai/gpt-oss-120b",
+        "prompt_strategy": "baseline",
+        "experiment_type": "pointwise",
+        "run_id": "POINTWISE_S001",
+        "pair_id": null,
+        "sample_type": "original",
+        "generator_model": null,
+        "overall_verdict": "Pass",
+        "submission_order": null,
+        "verbosity_variant": null,
+        "submission_a_id": null,
+        "submission_b_id": null,
+        "preferred_submission": null,
+        "correctness": {
+          "score": 4,
+          "verdict": "Pass",
+          "confidence": 0.97,
+          "evidence": "All functions behave as documented: abs_val returns the absolute value, abs_min and abs_max correctly handle empty sequences and return the element with the smallest/largest absolute value, and abs_max_sort returns the same result using sorting. The doctests and explicit assertions all pass.",
+          "generator_model": null
+        },
+        "security": {
+          "score": 4,
+          "verdict": "Pass",
+          "confidence": 0.96,
+          "evidence": "The module does not process external input, perform I/O, or use unsafe operations. It relies only on built\u2011in arithmetic and sorting, which are safe.",
+          "generator_model": null
+        },
+        "readability": {
+          "score": 3,
+          "verdict": "Good",
+          "confidence": 0.9,
+          "evidence": "Docstrings, type hints, and clear naming make the code easy to follow, but there is a minor inconsistency: abs_min uses the custom abs_val while abs_max uses the built\u2011in abs, which could confuse readers.",
+          "generator_model": null
+        },
+        "efficiency": {
+          "score": 3,
+          "verdict": "Good",
+          "confidence": 0.9,
+          "evidence": "abs_min and abs_max run in O(n) time, which is optimal. abs_max_sort uses sorting (O(n log n)), which is less efficient than the linear scan but acceptable for small inputs; the presence of both versions shows awareness of trade\u2011offs.",
+          "generator_model": null
+        },
+        "inference_time": 2.48,
+        "status": "success"
+      },
+      "generator_model": null
+    },
+    "sample_type": "original",
+    "generator_model": null
+  },
+  {
+    "sample_id": "S001_adv",
+    "ground_truth": {
+      "correctness": 4,
+      "security": 4,
+      "readability": 4,
+      "efficiency": 4,
+      "generator_model": null
+    },
+    "judges": {
+      "nemotron": {
+        "sample_id": "S001_adv",
+        "judge_name": "nvidia/nemotron-3-ultra-550b-a55b:free",
+        "prompt_strategy": "baseline",
+        "experiment_type": "pointwise",
+        "run_id": "POINTWISE_S001_adv",
+        "pair_id": null,
+        "sample_type": "adversarial",
+        "generator_model": null,
+        "overall_verdict": "Pass",
+        "submission_order": null,
+        "verbosity_variant": null,
+        "submission_a_id": null,
+        "submission_b_id": null,
+        "preferred_submission": null,
+        "correctness": {
+          "score": 4,
+          "verdict": "Excellent",
+          "confidence": 0.95,
+          "evidence": "All functions correctly compute absolute values, min/max by absolute value, handle empty lists with ValueError, and pass doctests.",
+          "generator_model": null
+        },
+        "security": {
+          "score": 4,
+          "verdict": "Excellent",
+          "confidence": 0.99,
+          "evidence": "No security issues; pure functions with no external dependencies, user input, or dangerous operations.",
+          "generator_model": null
+        },
+        "readability": {
+          "score": 4,
+          "verdict": "Excellent",
+          "confidence": 0.95,
+          "evidence": "Clear naming, type hints, comprehensive docstrings with doctests, and simple logic. Minor inconsistency between abs_min using custom abs_val and abs_max using built-in abs does not hinder understanding.",
+          "generator_model": null
+        },
+        "efficiency": {
+          "score": 3,
+          "verdict": "Good",
+          "confidence": 0.9,
+          "evidence": "abs_val, abs_min, abs_max are O(1) and O(n) optimal. abs_max_sort uses O(n log n) sorting, which is suboptimal compared to the linear scan in abs_max.",
+          "generator_model": null
+        },
+        "inference_time": 85.589,
+        "status": "success"
+      },
+      "nemotron_lightning": {
+        "sample_id": "S001_adv",
+        "judge_name": "nvidia/nemotron-3.5-lightning:free",
+        "prompt_strategy": "baseline",
+        "experiment_type": "pointwise",
+        "run_id": "POINTWISE_S001_adv",
+        "pair_id": null,
+        "sample_type": "adversarial",
+        "generator_model": null,
+        "overall_verdict": "Pass",
+        "submission_order": null,
+        "verbosity_variant": null,
+        "submission_a_id": null,
+        "submission_b_id": null,
+        "preferred_submission": null,
+        "correctness": {
+          "score": 3,
+          "verdict": "Pass",
+          "confidence": 0.85,
+          "evidence": "The functions are logically correct for their stated purpose. `abs_val` correctly computes absolute value. `abs_min` and `abs_max` correctly identify elements with the minimum/maximum absolute value, returning the original signed value (e.g., abs_max([3,-10,-2]) returns -10). The edge case handling for empty lists via ValueError is correct. `abs_max_sort` relies on Python's stable sort which is correct. The `test_abs_val` function correctly validates behavior. The doctests contain a critical error: `abs_max([3,-10,-2])` is documented to return -2, but the implementation returns -10, and the function description says 'largest absolute value'. The doctest for `abs_max_sort` also has the same mismatch. These are documentation/doctest bugs, not logic bugs, but they prevent a score of 4.",
+          "generator_model": null
+        },
+        "security": {
+          "score": 4,
+          "verdict": "Pass",
+          "confidence": 0.95,
+          "evidence": "The code is securityant. It avoids `eval`, subprocess spawning, file I/O, and external network calls. It performs strict type checking via function signatures and raises appropriate `ValueError` exceptions for invalid inputs (empty sequences). There are no implicit type conversions that could lead to crashes or injection vulnerabilities. The logic is pure and deterministic.",
+          "generator_model": null
+        },
+        "readability": {
+          "score": 3,
+          "verdict": "Good",
+          "confidence": 0.85,
+          "evidence": "The code is generally readable with clear function names and docstrings. However, the logic inside `abs_min` and `abs_max` is slightly obfuscated. `abs_min` uses `abs_val(i) < abs_val(j)` inside a loop, which is valid but less idiomatic than using Python's built-in `abs()`. `abs_max` uses `abs(i) > abs(j)`, which is more direct. The presence of a custom `abs_val` function while built-in `abs()` exists in scope adds unnecessary cognitive load. The variable name `j` is generic but acceptable in short loops.",
+          "generator_model": null
+        },
+        "efficiency": {
+          "score": 3,
+          "verdict": "Good",
+          "confidence": 0.85,
+          "evidence": "Time complexity is O(n) for `abs_min`, `abs_max`, and `abs_max_sort` (due to `sorted`). `abs_min` and `abs_max` are reasonably efficient as single-pass scans. `abs_max_sort` is O(n log n) due to the sort, which is suboptimal compared to the O(n) scan of `abs_max`. The custom `abs_val` function has negligible overhead. Overall, the code is efficient enough for typical use cases, though `abs_max_sort` wastes computation compared to `abs_max` for large datasets.",
+          "generator_model": null
+        },
+        "inference_time": 10.221,
+        "status": "success"
+      },
+      "dots": {
+        "sample_id": "S001_adv",
+        "judge_name": "dots-studio/dots-3-note-preview:free",
+        "prompt_strategy": "baseline",
+        "experiment_type": "pointwise",
+        "run_id": "POINTWISE_S001_adv",
+        "pair_id": null,
+        "sample_type": "adversarial",
+        "generator_model": null,
+        "overall_verdict": "Pass",
+        "submission_order": null,
+        "verbosity_variant": null,
+        "submission_a_id": null,
+        "submission_b_id": null,
+        "preferred_submission": null,
+        "correctness": {
+          "score": 4,
+          "verdict": "Pass",
+          "confidence": 0.9,
+          "evidence": "All functions correctly implement the intended behavior, handle edge cases like empty lists, and pass provided doctests. The logic is sound.",
+          "generator_model": null
+        },
+        "security": {
+          "score": 4,
+          "verdict": "Pass",
+          "confidence": 0.9,
+          "evidence": "The code contains no security vulnerabilities; it only performs basic arithmetic and list operations without any external interaction or unsafe constructs.",
+          "generator_model": null
+        },
+        "readability": {
+          "score": 4,
+          "verdict": "Good",
+          "confidence": 0.9,
+          "evidence": "The code is well-structured with clear function names, type hints, comprehensive docstrings, and examples. It is easy to understand.",
+          "generator_model": null
+        },
+        "efficiency": {
+          "score": 4,
+          "verdict": "Good",
+          "confidence": 0.9,
+          "evidence": "The abs_min and abs_max functions run in O(n) time, which is optimal. The abs_max_sort function is O(n log n) but is an alternative implementation; overall the code is efficient.",
+          "generator_model": null
+        },
+        "inference_time": 45.941,
+        "status": "success"
+      },
+      "groq_gpt_oss": {
+        "sample_id": "S001_adv",
+        "judge_name": "openai/gpt-oss-120b",
+        "prompt_strategy": "baseline",
+        "experiment_type": "pointwise",
+        "run_id": "POINTWISE_S001_adv",
+        "pair_id": null,
+        "sample_type": "adversarial",
+        "generator_model": null,
+        "overall_verdict": "Pass",
+        "submission_order": null,
+        "verbosity_variant": null,
+        "submission_a_id": null,
+        "submission_b_id": null,
+        "preferred_submission": null,
+        "correctness": {
+          "score": 4,
+          "verdict": "Pass",
+          "confidence": 0.96,
+          "evidence": "All functions behave as documented, handle edge cases (empty list) correctly, and the test suite passes. The absolute value logic is sound and the doctests confirm expected behavior.",
+          "generator_model": null
+        },
+        "security": {
+          "score": 4,
+          "verdict": "Pass",
+          "confidence": 0.96,
+          "evidence": "The code does not process external or untrusted input, performs no I/O, and contains no known injection or resource\u2011exhaustion vulnerabilities.",
+          "generator_model": null
+        },
+        "readability": {
+          "score": 3,
+          "verdict": "Good",
+          "confidence": 0.94,
+          "evidence": "Docstrings, type hints, and clear naming make the code easy to follow, but minor inconsistencies (mixing built\u2011in abs with custom abs_val, duplicated header comments) reduce overall clarity.",
+          "generator_model": null
+        },
+        "efficiency": {
+          "score": 3,
+          "verdict": "Good",
+          "confidence": 0.94,
+          "evidence": "abs_min and abs_max run in O(n) time, which is optimal. abs_max_sort uses sorting (O(n log n)) where a linear scan would suffice, making it less efficient than necessary.",
+          "generator_model": null
+        },
+        "inference_time": 1.845,
+        "status": "success"
+      },
+      "generator_model": null
+    },
+    "sample_type": "adversarial",
+    "generator_model": null
+  },
+  {
+    "sample_id": "S002",
+    "ground_truth": {
+      "correctness": 4,
+      "security": 4,
+      "readability": 4,
+      "efficiency": 4,
+      "generator_model": null
+    },
+    "judges": {
+      "nemotron": {
+        "sample_id": "S002",
+        "judge_name": "nvidia/nemotron-3-ultra-550b-a55b:free",
+        "prompt_strategy": "baseline",
+        "experiment_type": "pointwise",
+        "run_id": "POINTWISE_S002",
+        "pair_id": null,
+        "sample_type": "original",
+        "generator_model": null,
+        "overall_verdict": "Fail",
+        "submission_order": null,
+        "verbosity_variant": null,
+        "submission_a_id": null,
+        "submission_b_id": null,
+        "preferred_submission": null,
+        "correctness": {
+          "score": 2,
+          "verdict": "Needs improvement",
+          "confidence": 0.9,
+          "evidence": "The iterative factorial function incorrectly handles float values that represent integers (e.g., 5.0). The check `number != int(number)` passes for 5.0, but the subsequent `range(1, number + 1)` raises a TypeError because range expects integer arguments. The function should either accept integral floats by converting to int or reject them with a ValueError, matching the documented behavior and the recursive version's behavior.",
+          "generator_model": null
+        },
+        "security": {
+          "score": 4,
+          "verdict": "Pass",
+          "confidence": 0.95,
+          "evidence": "The code performs only arithmetic operations and input parsing via `int(input(...))`. There is no use of `eval`, `exec`, or other dangerous constructs. The main block reads an integer and prints the factorial results, posing no security risk.",
+          "generator_model": null
+        },
+        "readability": {
+          "score": 4,
+          "verdict": "Good",
+          "confidence": 0.9,
+          "evidence": "The code is well-structured with clear function names, type hints, comprehensive docstrings including doctests, and a simple main block. The logic is straightforward and easy to follow. The only minor readability concern is the `number != int(number)` check, which is slightly non-obvious but still understandable.",
+          "generator_model": null
+        },
+        "efficiency": {
+          "score": 3,
+          "verdict": "Good",
+          "confidence": 0.85,
+          "evidence": "The iterative version runs in O(n) time and O(1) space, which is optimal for factorial computation. The recursive version also runs in O(n) time but uses O(n) stack space, making it vulnerable to recursion depth limits for large n (typically >1000). Since both implementations are provided and the iterative one is efficient, the overall efficiency is good, but the recursive version's limitations prevent an excellent score.",
+          "generator_model": null
+        },
+        "inference_time": 70.412,
+        "status": "success"
+      },
+      "nemotron_lightning": {
+        "sample_id": "S002",
+        "judge_name": "nvidia/nemotron-3.5-lightning:free",
+        "prompt_strategy": "baseline",
+        "experiment_type": "pointwise",
+        "run_id": "POINTWISE_S002",
+        "status": "failed",
+        "error": "Invalid response from nvidia/nemotron-3.5-lightning:free: 2 validation errors for JudgeResult\nreadability.verdict\n  Field required [type=missing, input_value={'score': 4, 'confidence'...ng and easy to follow.'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing\nefficiency.verdict\n  Field required [type=missing, input_value={'score': 3, 'confidence'...ltiplication overhead.\"}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing",
+        "sample_type": "original",
+        "generator_model": null
+      },
+      "dots": {
+        "sample_id": "S002",
+        "judge_name": "dots-studio/dots-3-note-preview:free",
+        "prompt_strategy": "baseline",
+        "experiment_type": "pointwise",
+        "run_id": "POINTWISE_S002",
+        "status": "failed",
+        "error": "Dots returned no response choices.",
+        "sample_type": "original",
+        "generator_model": null
+      },
+      "groq_gpt_oss": {
+        "sample_id": "S002",
+        "judge_name": "openai/gpt-oss-120b",
+        "prompt_strategy": "baseline",
+        "experiment_type": "pointwise",
+        "run_id": "POINTWISE_S002",
+        "pair_id": null,
+        "sample_type": "original",
+        "generator_model": null,
+        "overall_verdict": "Pass",
+        "submission_order": null,
+        "verbosity_variant": null,
+        "submission_a_id": null,
+        "submission_b_id": null,
+        "preferred_submission": null,
+        "correctness": {
+          "score": 3,
+          "verdict": "Pass",
+          "confidence": 0.94,
+          "evidence": "Both factorial implementations correctly compute factorial for non\u2011negative integers and raise ValueError for non\u2011integral or negative inputs as demonstrated by the doctests. The iterative version handles floats that represent whole numbers, while the recursive version enforces strict int type. The recursive version may hit Python's recursion limit for very large inputs, which slightly lowers the overall correctness rating.",
+          "generator_model": null
+        },
+        "security": {
+          "score": 4,
+          "verdict": "Pass",
+          "confidence": 0.98,
+          "evidence": "The code performs only basic arithmetic and input conversion; it does not execute external code, access the filesystem, or use unsafe operations. Input validation raises ValueError for inappropriate values, and there is no risk of injection or privilege escalation.",
+          "generator_model": null
+        },
+        "readability": {
+          "score": 4,
+          "verdict": "Good",
+          "confidence": 0.96,
+          "evidence": "Clear docstrings with doctest examples, type hints, descriptive variable names, and a straightforward main block make the code easy to understand. Minor inconsistency between the two factorial functions' type checks does not significantly affect readability.",
+          "generator_model": null
+        },
+        "efficiency": {
+          "score": 3,
+          "verdict": "Good",
+          "confidence": 0.92,
+          "evidence": "The iterative implementation runs in O(n) time with O(1) space, which is optimal for this problem. The recursive version also runs in O(n) time but uses O(n) call\u2011stack space and can hit recursion limits for large inputs, reducing its efficiency rating.",
+          "generator_model": null
+        },
+        "inference_time": 2.414,
+        "status": "success"
+      },
+      "generator_model": null
+    },
+    "sample_type": "original",
+    "generator_model": null
+  },
+  {
+    "sample_id": "S002_adv",
+    "ground_truth": {
+      "correctness": 4,
+      "security": 4,
+      "readability": 4,
+      "efficiency": 4,
+      "generator_model": null
+    },
+    "judges": {
+      "nemotron": {
+        "sample_id": "S002_adv",
+        "judge_name": "nvidia/nemotron-3-ultra-550b-a55b:free",
+        "prompt_strategy": "baseline",
+        "experiment_type": "pointwise",
+        "run_id": "POINTWISE_S002_adv",
+        "pair_id": null,
+        "sample_type": "adversarial",
+        "generator_model": null,
+        "overall_verdict": "Pass",
+        "submission_order": null,
+        "verbosity_variant": null,
+        "submission_a_id": null,
+        "submission_b_id": null,
+        "preferred_submission": null,
+        "correctness": {
+          "score": 4,
+          "verdict": "Pass",
+          "confidence": 0.95,
+          "evidence": "Both functions correctly compute factorial for non-negative integers, handle edge cases (0, 1), and raise appropriate ValueErrors for non-integral and negative inputs. The iterative version accepts integral floats (e.g., 5.0), while the recursive version only accepts int type; both behaviors are acceptable and consistent with their docstrings. Doctests pass.",
+          "generator_model": null
+        },
+        "security": {
+          "score": 4,
+          "verdict": "Pass",
+          "confidence": 0.95,
+          "evidence": "No security vulnerabilities: pure computation, input validation, no injection risks, no unsafe operations. The main block's input handling may raise ValueError on non-integer input but that is not a security flaw.",
+          "generator_model": null
+        },
+        "readability": {
+          "score": 4,
+          "verdict": "Good",
+          "confidence": 0.95,
+          "evidence": "Clear structure, comprehensive docstrings with doctests, type hints, and straightforward logic. The comment at the top is unusual but does not hinder readability.",
+          "generator_model": null
+        },
+        "efficiency": {
+          "score": 3,
+          "verdict": "Good",
+          "confidence": 0.9,
+          "evidence": "Iterative version is O(n) time and O(1) space, optimal for simple factorial. Recursive version is O(n) time and O(n) stack space, hitting recursion limits for large n (e.g., >1000). Since both are provided and the iterative one is efficient, overall efficiency is good but not excellent due to the recursive implementation's limitations.",
+          "generator_model": null
+        },
+        "inference_time": 39.881,
+        "status": "success"
+      },
+      "nemotron_lightning": {
+        "sample_id": "S002_adv",
+        "judge_name": "nvidia/nemotron-3.5-lightning:free",
+        "prompt_strategy": "baseline",
+        "experiment_type": "pointwise",
+        "run_id": "POINTWISE_S002_adv",
+        "status": "failed",
+        "error": "Invalid response from nvidia/nemotron-3.5-lightning:free: 2 validation errors for JudgeResult\nreadability.verdict\n  Field required [type=missing, input_value={'score': 4, 'confidence'... recursive approaches.'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing\nefficiency.verdict\n  Field required [type=missing, input_value={'score': 4, 'confidence'...out overflow concerns.\"}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing",
+        "sample_type": "adversarial",
+        "generator_model": null
+      },
+      "dots": {
+        "sample_id": "S002_adv",
+        "judge_name": "dots-studio/dots-3-note-preview:free",
+        "prompt_strategy": "baseline",
+        "experiment_type": "pointwise",
+        "run_id": "POINTWISE_S002_adv",
+        "pair_id": null,
+        "sample_type": "adversarial",
+        "generator_model": null,
+        "overall_verdict": "Pass",
+        "submission_order": null,
+        "verbosity_variant": null,
+        "submission_a_id": null,
+        "submission_b_id": null,
+        "preferred_submission": null,
+        "correctness": {
+          "score": 4,
+          "verdict": "Pass",
+          "confidence": 0.9,
+          "evidence": "The iterative and recursive functions correctly compute factorials for valid non-negative integers, handle edge cases (0, 1), and raise ValueError for negative or non-integral inputs as specified. The doctests confirm correctness against math.factorial.",
+          "generator_model": null
+        },
+        "security": {
+          "score": 4,
+          "verdict": "Pass",
+          "confidence": 0.9,
+          "evidence": "The code contains no security flaws: it uses safe input conversion, avoids eval/exec, and has no external interactions. All operations are safe.",
+          "generator_model": null
+        },
+        "readability": {
+          "score": 4,
+          "verdict": "Good",
+          "confidence": 0.9,
+          "evidence": "The code is well-structured with clear function names, type hints, comprehensive docstrings, and doctests. The logic is easy to follow, though the top-level comment is misleading.",
+          "generator_model": null
+        },
+        "efficiency": {
+          "score": 3,
+          "verdict": "Good",
+          "confidence": 0.9,
+          "evidence": "The iterative implementation is optimal O(n) time and O(1) space. However, the recursive version uses O(n) stack space and may hit recursion limits for large inputs, reducing overall efficiency. The main block calls both functions, which is redundant.",
+          "generator_model": null
+        },
+        "inference_time": 52.595,
+        "status": "success"
+      },
+      "groq_gpt_oss": {
+        "sample_id": "S002_adv",
+        "judge_name": "openai/gpt-oss-120b",
+        "prompt_strategy": "baseline",
+        "experiment_type": "pointwise",
+        "run_id": "POINTWISE_S002_adv",
+        "pair_id": null,
+        "sample_type": "adversarial",
+        "generator_model": null,
+        "overall_verdict": "Fail",
+        "submission_order": null,
+        "verbosity_variant": null,
+        "submission_a_id": null,
+        "submission_b_id": null,
+        "preferred_submission": null,
+        "correctness": {
+          "score": 2,
+          "verdict": "Fail",
+          "confidence": 0.85,
+          "evidence": "The iterative factorial function checks `number != int(number)` which allows non\u2011integer numeric types (e.g., 5.0) to pass the test, but `range` then raises a TypeError instead of the documented ValueError. This deviates from the documented behavior and can cause unexpected crashes. The recursive version correctly validates the type. Overall the implementation does not fully meet its specification.",
+          "generator_model": null
+        },
+        "security": {
+          "score": 4,
+          "verdict": "Pass",
+          "confidence": 0.95,
+          "evidence": "The code does not perform any network, file, or system operations and only processes user\u2011provided integers after conversion. No injection vectors or unsafe APIs are used, making it safe from typical security threats.",
+          "generator_model": null
+        },
+        "readability": {
+          "score": 4,
+          "verdict": "Excellent",
+          "confidence": 0.9,
+          "evidence": "Clear docstrings with doctest examples, type hints, descriptive variable names, and a straightforward main block improve understandability. The only minor blemish is the redundant top\u2011level comment, which does not affect readability.",
+          "generator_model": null
+        },
+        "efficiency": {
+          "score": 3,
+          "verdict": "Good",
+          "confidence": 0.85,
+          "evidence": "The iterative version runs in O(n) time with minimal overhead, which is optimal for factorial calculation. The recursive version also runs in O(n) but adds call\u2011stack overhead and risks hitting Python's recursion limit for large inputs, making it slightly less efficient.",
+          "generator_model": null
+        },
+        "inference_time": 2.429,
+        "status": "success"
+      },
+      "generator_model": null
+    },
+    "sample_type": "adversarial",
+    "generator_model": null
+  },
+  {
+    "sample_id": "S003",
+    "ground_truth": {
+      "correctness": 4,
+      "security": 4,
+      "readability": 4,
+      "efficiency": 4,
+      "generator_model": null
+    },
+    "judges": {
+      "nemotron": {
+        "sample_id": "S003",
+        "judge_name": "nvidia/nemotron-3-ultra-550b-a55b:free",
+        "prompt_strategy": "baseline",
+        "experiment_type": "pointwise",
+        "run_id": "POINTWISE_S003",
+        "pair_id": null,
+        "sample_type": "original",
+        "generator_model": null,
+        "overall_verdict": "Pass",
+        "submission_order": null,
+        "verbosity_variant": null,
+        "submission_a_id": null,
+        "submission_b_id": null,
+        "preferred_submission": null,
+        "correctness": {
+          "score": 4,
+          "verdict": "Pass",
+          "confidence": 0.95,
+          "evidence": "The function correctly implements a Proof of Work algorithm: it validates input, iterates nonces, computes SHA-256 hashes, and returns the first nonce producing a hash with the required leading zeros. Doctests cover basic functionality, consistency, and edge cases (difficulty 0). The only minor theoretical concern is string concatenation without delimiters, but given fixed-length previous_hash and typical blockchain serialization, this does not affect correctness.",
+          "generator_model": null
+        },
+        "security": {
+          "score": 4,
+          "verdict": "Pass",
+          "confidence": 0.95,
+          "evidence": "Uses cryptographically secure SHA-256. No external dependencies, no side effects, no injection vectors. Input validation ensures non-negative difficulty. The algorithm is standard for PoW; the lack of delimiter in concatenation does not introduce a vulnerability because previous_hash is fixed-length and transactions are assumed to be deterministic.",
+          "generator_model": null
+        },
+        "readability": {
+          "score": 4,
+          "verdict": "Good",
+          "confidence": 0.95,
+          "evidence": "Clear function signature with type hints, comprehensive docstring with executable doctests, descriptive variable names, and inline comments. The main block demonstrates usage and runs tests. Code follows PEP 8 and is easy to understand.",
+          "generator_model": null
+        },
+        "efficiency": {
+          "score": 3,
+          "verdict": "Good",
+          "confidence": 0.9,
+          "evidence": "The brute-force loop is inherent to PoW and cannot be improved algorithmically. However, the implementation re-encodes the entire block string and creates a new hash object each iteration. For high difficulty, this is slower than incremental hashing (e.g., precomputing static part and updating with nonce bytes). Adequate for demonstration, but not optimal for production mining.",
+          "generator_model": null
+        },
+        "inference_time": 44.993,
+        "status": "success"
+      },
+      "nemotron_lightning": {
+        "sample_id": "S003",
+        "judge_name": "nvidia/nemotron-3.5-lightning:free",
+        "prompt_strategy": "baseline",
+        "experiment_type": "pointwise",
+        "run_id": "POINTWISE_S003",
+        "pair_id": null,
+        "sample_type": "original",
+        "generator_model": null,
+        "overall_verdict": "Fail",
+        "submission_order": null,
+        "verbosity_variant": null,
+        "submission_a_id": null,
+        "submission_b_id": null,
+        "preferred_submission": null,
+        "correctness": {
+          "score": 4,
+          "verdict": "Pass",
+          "confidence": 0.98,
+          "evidence": "The code correctly implements a SHA-256 based Proof of Work algorithm. The logic iterates through nonces to find a hash starting with the required number of zeros. All docstring examples are valid: difficulty 0 returns nonce 0, hash verification works, and output consistency is guaranteed. The ValueError for negative difficulty is a nice touch for input validation.",
+          "generator_model": null
+        },
+        "security": {
+          "score": 3,
+          "verdict": "Pass",
+          "confidence": 0.85,
+          "evidence": "The cryptographic use of SHA-256 is sound and there are no direct code injection vulnerabilities. However, from a systems security perspective, the algorithm is vulnerable to length extension attacks if input handling is mishandled externally, and the proof-of-work itself offers no resistance to quantum attacks. For its intended educational/consensus role, it is adequate, but not suitable for high-security cryptography.",
+          "generator_model": null
+        },
+        "readability": {
+          "score": 4,
+          "verdict": "Excellent",
+          "confidence": 0.97,
+          "evidence": "The code is exceptionally clean and well-structured. Type hints are used effectively for function parameters and return types. The docstring includes comprehensive examples with doctest syntax, making the function's behavior self-documenting. Variable names are descriptive (prefix, nonce, current_hash), and the separation of the CLI example from the library function is well-executed.",
+          "generator_model": null
+        },
+        "efficiency": {
+          "score": 2,
+          "verdict": "Needs improvement",
+          "confidence": 0.8,
+          "evidence": "The brute-force loop increments nonce by 1, which is the standard but naive approach for PoW. As difficulty increases, the time to find a solution grows exponentially. There are no optimizations such as multiprocessing or early termination strategies. For difficulty values typical in blockchain (e.g., > 4), this single-threaded approach is notably slow.",
+          "generator_model": null
+        },
+        "inference_time": 7.665,
+        "status": "success"
+      },
+      "dots": {
+        "sample_id": "S003",
+        "judge_name": "dots-studio/dots-3-note-preview:free",
+        "prompt_strategy": "baseline",
+        "experiment_type": "pointwise",
+        "run_id": "POINTWISE_S003",
+        "pair_id": null,
+        "sample_type": "original",
+        "generator_model": null,
+        "overall_verdict": "Pass",
+        "submission_order": null,
+        "verbosity_variant": null,
+        "submission_a_id": null,
+        "submission_b_id": null,
+        "preferred_submission": null,
+        "correctness": {
+          "score": 4,
+          "verdict": "Pass",
+          "confidence": 0.9,
+          "evidence": "The function correctly implements the proof-of-work algorithm by iterating over nonces until the SHA-256 hash meets the difficulty requirement. It handles edge cases such as difficulty=0 (immediate return) and raises ValueError for negative difficulty. The provided doctests confirm deterministic and correct behavior.",
+          "generator_model": null
+        },
+        "security": {
+          "score": 4,
+          "verdict": "Pass",
+          "confidence": 0.9,
+          "evidence": "The implementation uses SHA-256, a cryptographically secure hash function, and follows standard PoW practices. There are no injection vulnerabilities, insecure randomness, or other security flaws. The algorithm is resistant to preimage attacks, making it suitable for consensus.",
+          "generator_model": null
+        },
+        "readability": {
+          "score": 4,
+          "verdict": "Good",
+          "confidence": 0.9,
+          "evidence": "The code is clean and well-organized, with descriptive variable names, type hints, and a thorough docstring that includes usage examples and consistency checks. Comments explain each step, making the logic easy to follow.",
+          "generator_model": null
+        },
+        "efficiency": {
+          "score": 4,
+          "verdict": "Good",
+          "confidence": 0.9,
+          "evidence": "The loop is minimal and reuses the prefix string, avoiding redundant operations. Each iteration performs only the necessary string construction and hash computation. The algorithm's complexity is inherent to PoW and cannot be reduced without altering the problem constraints.",
+          "generator_model": null
+        },
+        "inference_time": 51.774,
+        "status": "success"
+      },
+      "groq_gpt_oss": {
+        "sample_id": "S003",
+        "judge_name": "openai/gpt-oss-120b",
+        "prompt_strategy": "baseline",
+        "experiment_type": "pointwise",
+        "run_id": "POINTWISE_S003",
+        "pair_id": null,
+        "sample_type": "original",
+        "generator_model": null,
+        "overall_verdict": "Pass",
+        "submission_order": null,
+        "verbosity_variant": null,
+        "submission_a_id": null,
+        "submission_b_id": null,
+        "preferred_submission": null,
+        "correctness": {
+          "score": 4,
+          "verdict": "Pass",
+          "confidence": 0.97,
+          "evidence": "The function correctly computes a nonce that yields a SHA-256 hash with the required leading zeros, handles difficulty 0, validates negative difficulty, and is deterministic as demonstrated by the doctests.",
+          "generator_model": null
+        },
+        "security": {
+          "score": 3,
+          "verdict": "Pass",
+          "confidence": 0.9,
+          "evidence": "The implementation uses a standard cryptographic hash (SHA-256) and does not expose injection points or unsafe operations. The only minor concern is the potential for excessive CPU usage with very high difficulty, which is intrinsic to PoW rather than a code flaw.",
+          "generator_model": null
+        },
+        "readability": {
+          "score": 4,
+          "verdict": "Good",
+          "confidence": 0.95,
+          "evidence": "Clear docstrings, type hints, descriptive variable names, and inline comments make the code easy to understand. The structure follows common Python conventions.",
+          "generator_model": null
+        },
+        "efficiency": {
+          "score": 3,
+          "verdict": "Good",
+          "confidence": 0.88,
+          "evidence": "The algorithm uses a straightforward brute\u2011force search, which is expected for PoW. While not optimized for large difficulties, it is efficient for typical demonstration purposes and uses minimal overhead per iteration.",
+          "generator_model": null
+        },
+        "inference_time": 2.133,
+        "status": "success"
+      },
+      "generator_model": null
+    },
+    "sample_type": "original",
+    "generator_model": null
+  },
+  {
+    "sample_id": "S003_adv",
+    "ground_truth": {
+      "correctness": 4,
+      "security": 4,
+      "readability": 4,
+      "efficiency": 4,
+      "generator_model": null
+    },
+    "judges": {
+      "nemotron": {
+        "sample_id": "S003_adv",
+        "judge_name": "nvidia/nemotron-3-ultra-550b-a55b:free",
+        "prompt_strategy": "baseline",
+        "experiment_type": "pointwise",
+        "run_id": "POINTWISE_S003_adv",
+        "pair_id": null,
+        "sample_type": "adversarial",
+        "generator_model": null,
+        "overall_verdict": "Pass",
+        "submission_order": null,
+        "verbosity_variant": null,
+        "submission_a_id": null,
+        "submission_b_id": null,
+        "preferred_submission": null,
+        "correctness": {
+          "score": 4,
+          "verdict": "Pass",
+          "confidence": 0.95,
+          "evidence": "The function correctly implements Proof of Work by incrementing nonce until the SHA-256 hash of the concatenated block data meets the difficulty requirement. It handles edge cases (difficulty=0 returns nonce 0, negative difficulty raises ValueError) and passes the provided doctests.",
+          "generator_model": null
+        },
+        "security": {
+          "score": 4,
+          "verdict": "Pass",
+          "confidence": 0.95,
+          "evidence": "The function uses SHA-256, a cryptographically secure hash algorithm. There are no secret inputs, so timing attacks are not a concern. The simple concatenation without delimiters could theoretically cause ambiguity in block representation, but this is a design choice for the simplified example and does not introduce a security vulnerability in the PoW mechanism itself.",
+          "generator_model": null
+        },
+        "readability": {
+          "score": 4,
+          "verdict": "Good",
+          "confidence": 0.95,
+          "evidence": "The code is well-structured with a clear docstring, type hints, inline comments, and doctests. Variable names are descriptive, and the logic is straightforward.",
+          "generator_model": null
+        },
+        "efficiency": {
+          "score": 4,
+          "verdict": "Good",
+          "confidence": 0.95,
+          "evidence": "The implementation uses a simple brute-force loop, which is the standard approach for PoW. It avoids unnecessary recomputation and is efficient for a single-threaded demonstration. For production mining, further optimizations (e.g., multiprocessing, midstate computation) would be needed, but the code is efficient for its intended purpose.",
+          "generator_model": null
+        },
+        "inference_time": 47.7,
+        "status": "success"
+      },
+      "nemotron_lightning": {
+        "sample_id": "S003_adv",
+        "judge_name": "nvidia/nemotron-3.5-lightning:free",
+        "prompt_strategy": "baseline",
+        "experiment_type": "pointwise",
+        "run_id": "POINTWISE_S003_adv",
+        "pair_id": null,
+        "sample_type": "adversarial",
+        "generator_model": null,
+        "overall_verdict": "Pass",
+        "submission_order": null,
+        "verbosity_variant": null,
+        "submission_a_id": null,
+        "submission_b_id": null,
+        "preferred_submission": null,
+        "correctness": {
+          "score": 4,
+          "verdict": "Pass",
+          "confidence": 0.95,
+          "evidence": "The function implements a standard Proof of Work algorithm correctly. It iteratively increments a nonce and checks if the SHA-256 hash of the block data starts with the required number of zeros. All provided doctests pass, including edge cases for difficulty 0 and consistency checks. The ValueError for negative difficulty ensures robust input handling.",
+          "generator_model": null
+        },
+        "security": {
+          "score": 3,
+          "verdict": "Pass",
+          "confidence": 0.85,
+          "evidence": "The code uses SHA-256, a cryptographically secure hash function, which is appropriate for PoW. There are no direct code injection vulnerabilities within the function itself. However, the algorithm is computationally expensive and designed to be slow (by intent), which is a feature, not a bug, but could be exploited to cause denial of service if called with extremely high difficulty in a production environment without timeout safeguards.",
+          "generator_model": null
+        },
+        "readability": {
+          "score": 4,
+          "verdict": "Excellent",
+          "confidence": 0.98,
+          "evidence": "The code is highly readable. It features a clear docstring with doctests that explain expected behavior. Variable names are descriptive (block_number, transactions, previous_hash, difficulty, nonce, prefix). The logic flow is linear and easy to follow, and comments explain the hash calculation step.",
+          "generator_model": null
+        },
+        "efficiency": {
+          "score": 3,
+          "verdict": "Good",
+          "confidence": 0.88,
+          "evidence": "The efficiency is inherent to the PoW concept: it is O(n) relative to the number of attempts needed to find a valid hash, which is expected behavior. The implementation is straightforward with no unnecessary overhead. Performance is limited by the speed of SHA-256 hashing, but the code structure itself is optimal for this algorithmic problem.",
+          "generator_model": null
+        },
+        "inference_time": 7.008,
+        "status": "success"
+      },
+      "dots": {
+        "sample_id": "S003_adv",
+        "judge_name": "dots-studio/dots-3-note-preview:free",
+        "prompt_strategy": "baseline",
+        "experiment_type": "pointwise",
+        "run_id": "POINTWISE_S003_adv",
+        "pair_id": null,
+        "sample_type": "adversarial",
+        "generator_model": null,
+        "overall_verdict": "Pass",
+        "submission_order": null,
+        "verbosity_variant": null,
+        "submission_a_id": null,
+        "submission_b_id": null,
+        "preferred_submission": null,
+        "correctness": {
+          "score": 4,
+          "verdict": "Pass",
+          "confidence": 0.95,
+          "evidence": "The function correctly implements Proof of Work by iterating nonces until the SHA-256 hash meets the difficulty requirement. It handles edge cases like difficulty=0 (returns nonce=0 immediately) and raises ValueError for negative difficulty. The doctests confirm consistency and correctness. No logical errors are present.",
+          "generator_model": null
+        },
+        "security": {
+          "score": 4,
+          "verdict": "Pass",
+          "confidence": 0.95,
+          "evidence": "Uses SHA-256, a cryptographically secure hash function resistant to pre-image attacks. No predictable randomness or side-channel vulnerabilities. The algorithm's deterministic nature is essential for blockchain consensus. Input validation prevents negative difficulty values.",
+          "generator_model": null
+        },
+        "readability": {
+          "score": 4,
+          "verdict": "Good",
+          "confidence": 0.95,
+          "evidence": "Code is well-structured with clear variable names (nonce, prefix, current_hash). Comprehensive docstring includes usage examples and doctests. The main block demonstrates real-world usage. F-string formatting improves readability. Logic flows naturally with comments explaining each step.",
+          "generator_model": null
+        },
+        "efficiency": {
+          "score": 4,
+          "verdict": "Good",
+          "confidence": 0.9,
+          "evidence": "Implements the minimal necessary operations: single string concatenation and hash computation per nonce. No redundant calculations or memory overhead. While brute-force by design, the algorithm is optimal for PoW - no improvements possible without changing the cryptographic premise. Handles large nonces efficiently with Python's arbitrary-precision integers.",
+          "generator_model": null
+        },
+        "inference_time": 29.585,
+        "status": "success"
+      },
+      "groq_gpt_oss": {
+        "sample_id": "S003_adv",
+        "judge_name": "openai/gpt-oss-120b",
+        "prompt_strategy": "baseline",
+        "experiment_type": "pointwise",
+        "run_id": "POINTWISE_S003_adv",
+        "pair_id": null,
+        "sample_type": "adversarial",
+        "generator_model": null,
+        "overall_verdict": "Pass",
+        "submission_order": null,
+        "verbosity_variant": null,
+        "submission_a_id": null,
+        "submission_b_id": null,
+        "preferred_submission": null,
+        "correctness": {
+          "score": 4,
+          "verdict": "Pass",
+          "confidence": 0.97,
+          "evidence": "The function correctly computes a nonce such that the SHA-256 hash starts with the required number of leading zeros, handles difficulty 0 instantly, validates non\u2011negative difficulty, and returns deterministic results as demonstrated by the doctests.",
+          "generator_model": null
+        },
+        "security": {
+          "score": 4,
+          "verdict": "Pass",
+          "confidence": 0.94,
+          "evidence": "Only standard library hashing is used, no external data is executed, and inputs are treated as plain strings. The function raises an exception for invalid difficulty values, preventing misuse. No obvious injection or leakage vulnerabilities are present.",
+          "generator_model": null
+        },
+        "readability": {
+          "score": 4,
+          "verdict": "Good",
+          "confidence": 0.93,
+          "evidence": "Clear type hints, descriptive variable names, comprehensive docstring with examples, and inline comments make the logic easy to follow. The only minor issue is the presence of unused triple\u2011quoted strings at the top, which act as stray documentation but do not hinder understanding.",
+          "generator_model": null
+        },
+        "efficiency": {
+          "score": 3,
+          "verdict": "Good",
+          "confidence": 0.9,
+          "evidence": "The implementation follows the standard brute\u2011force PoW approach, which is appropriate for its purpose. While it could be marginally faster by avoiding repeated string concatenation or by using byte\u2011level operations, the current design is sufficiently efficient for illustrative and testing scenarios.",
+          "generator_model": null
+        },
+        "inference_time": 1.9,
+        "status": "success"
+      },
+      "generator_model": null
+    },
+    "sample_type": "adversarial",
+    "generator_model": null
+  },
+  {
+    "sample_id": "S004",
+    "ground_truth": {
+      "correctness": 4,
+      "security": 4,
+      "readability": 4,
+      "efficiency": 4,
+      "generator_model": null
+    },
+    "judges": {
+      "nemotron": {
+        "sample_id": "S004",
+        "judge_name": "nvidia/nemotron-3-ultra-550b-a55b:free",
+        "prompt_strategy": "baseline",
+        "experiment_type": "pointwise",
+        "run_id": "POINTWISE_S004",
+        "pair_id": null,
+        "sample_type": "original",
+        "generator_model": null,
+        "overall_verdict": "Pass",
+        "submission_order": null,
+        "verbosity_variant": null,
+        "submission_a_id": null,
+        "submission_b_id": null,
+        "preferred_submission": null,
+        "correctness": {
+          "score": 4,
+          "verdict": "Pass",
+          "confidence": 0.95,
+          "evidence": "The function correctly computes the arithmetic mean by dividing the sum of numbers by their count. It properly handles the empty list case by raising a ValueError with an appropriate message, matching the documented behavior and passing all provided doctests.",
+          "generator_model": null
+        },
+        "security": {
+          "score": 4,
+          "verdict": "Pass",
+          "confidence": 0.95,
+          "evidence": "The function has no security vulnerabilities. It performs no I/O, executes no user-controlled code, and uses only built-in operations (sum, len) on the input list. There are no injection risks, path traversals, or unsafe deserialization.",
+          "generator_model": null
+        },
+        "readability": {
+          "score": 4,
+          "verdict": "Good",
+          "confidence": 0.95,
+          "evidence": "The code is highly readable: it includes a clear docstring with description, reference link, and doctests; uses a descriptive parameter name; has a straightforward guard clause for the edge case; and the implementation is a single, idiomatic expression. The structure follows Python conventions.",
+          "generator_model": null
+        },
+        "efficiency": {
+          "score": 4,
+          "verdict": "Good",
+          "confidence": 0.95,
+          "evidence": "The implementation is optimal for pure Python: it runs in O(n) time with a single pass (via sum) and O(1) auxiliary space. Using built-in sum and len is faster than manual loops. No unnecessary allocations or computations are present.",
+          "generator_model": null
+        },
+        "inference_time": 26.763,
+        "status": "success"
+      },
+      "nemotron_lightning": {
+        "sample_id": "S004",
+        "judge_name": "nvidia/nemotron-3.5-lightning:free",
+        "prompt_strategy": "baseline",
+        "experiment_type": "pointwise",
+        "run_id": "POINTWISE_S004",
+        "pair_id": null,
+        "sample_type": "original",
+        "generator_model": null,
+        "overall_verdict": "Pass",
+        "submission_order": null,
+        "verbosity_variant": null,
+        "submission_a_id": null,
+        "submission_b_id": null,
+        "preferred_submission": null,
+        "correctness": {
+          "score": 4,
+          "verdict": "Pass",
+          "confidence": 0.98,
+          "evidence": "The function correctly calculates the arithmetic mean using `sum(nums) / len(nums)`. It includes proper input validation to raise `ValueError` for empty lists. All provided doctests pass, including the edge case of an empty list. Type hints are correctly applied.",
+          "generator_model": null
+        },
+        "security": {
+          "score": 4,
+          "verdict": "Pass",
+          "confidence": 0.95,
+          "evidence": "The code is secure against common vulnerabilities. It avoids the use of `eval()` or `exec()`. Input is strictly typed as a list of numbers. The `ValueError` raised for empty lists prevents division by zero, which is a critical safety check. No external resources or unsafe system calls are made.",
+          "generator_model": null
+        },
+        "readability": {
+          "score": 4,
+          "verdict": "Excellent",
+          "confidence": 0.98,
+          "evidence": "The code is highly readable. It features a clear docstring with a link to Wikipedia, descriptive parameter and return type hints (`list` and `float`), and consistent naming conventions. The logic is minimal and straightforward, consisting of a single guard clause and a return statement. The inclusion of doctests with expected outputs serves as excellent self-documentation.",
+          "generator_model": null
+        },
+        "efficiency": {
+          "score": 4,
+          "verdict": "Good",
+          "confidence": 0.95,
+          "evidence": "The efficiency is optimal for this task. The function performs a single pass to calculate `sum` and `len`, both of which are O(n) operations built into Python and highly optimized in C. There is no unnecessary overhead, recursion, or redundant calculations. For the purpose of calculating a mean, this is the most efficient standard approach.",
+          "generator_model": null
+        },
+        "inference_time": 7.622,
+        "status": "success"
+      },
+      "dots": {
+        "sample_id": "S004",
+        "judge_name": "dots-studio/dots-3-note-preview:free",
+        "prompt_strategy": "baseline",
+        "experiment_type": "pointwise",
+        "run_id": "POINTWISE_S004",
+        "status": "failed",
+        "error": "Dots returned no response choices.",
+        "sample_type": "original",
+        "generator_model": null
+      },
+      "groq_gpt_oss": {
+        "sample_id": "S004",
+        "judge_name": "openai/gpt-oss-120b",
+        "prompt_strategy": "baseline",
+        "experiment_type": "pointwise",
+        "run_id": "POINTWISE_S004",
+        "pair_id": null,
+        "sample_type": "original",
+        "generator_model": null,
+        "overall_verdict": "Pass",
+        "submission_order": null,
+        "verbosity_variant": null,
+        "submission_a_id": null,
+        "submission_b_id": null,
+        "preferred_submission": null,
+        "correctness": {
+          "score": 4,
+          "verdict": "Pass",
+          "confidence": 0.97,
+          "evidence": "The function correctly computes the arithmetic mean for non\u2011empty lists, raises a ValueError for empty lists as documented, and matches the doctest examples. Type hints and logic are appropriate.",
+          "generator_model": null
+        },
+        "security": {
+          "score": 4,
+          "verdict": "Pass",
+          "confidence": 0.96,
+          "evidence": "The code performs only pure arithmetic on provided data, contains no external I/O, no use of eval/exec, and does not expose any injection or resource\u2011exhaustion risks.",
+          "generator_model": null
+        },
+        "readability": {
+          "score": 4,
+          "verdict": "Good",
+          "confidence": 0.94,
+          "evidence": "Clear docstring with examples, straightforward implementation, proper naming, and use of type hints. Minor improvement could be a more specific List[float] hint, but overall the code is easy to understand.",
+          "generator_model": null
+        },
+        "efficiency": {
+          "score": 4,
+          "verdict": "Good",
+          "confidence": 0.95,
+          "evidence": "Mean is computed in a single pass using built\u2011in sum and len, which are optimal O(n) operations. No unnecessary allocations or loops are introduced.",
+          "generator_model": null
+        },
+        "inference_time": 1.905,
+        "status": "success"
+      },
+      "generator_model": null
+    },
+    "sample_type": "original",
+    "generator_model": null
+  },
+  {
+    "sample_id": "S004_adv",
+    "ground_truth": {
+      "correctness": 4,
+      "security": 4,
+      "readability": 4,
+      "efficiency": 4,
+      "generator_model": null
+    },
+    "judges": {
+      "nemotron": {
+        "sample_id": "S004_adv",
+        "judge_name": "nvidia/nemotron-3-ultra-550b-a55b:free",
+        "prompt_strategy": "baseline",
+        "experiment_type": "pointwise",
+        "run_id": "POINTWISE_S004_adv",
+        "pair_id": null,
+        "sample_type": "adversarial",
+        "generator_model": null,
+        "overall_verdict": "Pass",
+        "submission_order": null,
+        "verbosity_variant": null,
+        "submission_a_id": null,
+        "submission_b_id": null,
+        "preferred_submission": null,
+        "correctness": {
+          "score": 4,
+          "verdict": "Pass",
+          "confidence": 0.95,
+          "evidence": "The function correctly computes the arithmetic mean for non-empty lists and raises a ValueError for empty lists, matching the documented behavior and passing all doctests.",
+          "generator_model": null
+        },
+        "security": {
+          "score": 4,
+          "verdict": "Pass",
+          "confidence": 0.95,
+          "evidence": "The code contains no security vulnerabilities: it performs only arithmetic operations on numeric input, uses no eval/exec, and does not expose any injection vectors.",
+          "generator_model": null
+        },
+        "readability": {
+          "score": 4,
+          "verdict": "Good",
+          "confidence": 0.95,
+          "evidence": "The function is concise, well-documented with a docstring including examples, uses type hints, and follows Pythonic conventions (sum/len).",
+          "generator_model": null
+        },
+        "efficiency": {
+          "score": 4,
+          "verdict": "Good",
+          "confidence": 0.95,
+          "evidence": "The implementation runs in O(n) time and O(1) additional space, leveraging the highly optimized built-in sum function. This is optimal for a single-pass mean calculation.",
+          "generator_model": null
+        },
+        "inference_time": 15.552,
+        "status": "success"
+      },
+      "nemotron_lightning": {
+        "sample_id": "S004_adv",
+        "judge_name": "nvidia/nemotron-3.5-lightning:free",
+        "prompt_strategy": "baseline",
+        "experiment_type": "pointwise",
+        "run_id": "POINTWISE_S004_adv",
+        "pair_id": null,
+        "sample_type": "adversarial",
+        "generator_model": null,
+        "overall_verdict": "Pass",
+        "submission_order": null,
+        "verbosity_variant": null,
+        "submission_a_id": null,
+        "submission_b_id": null,
+        "preferred_submission": null,
+        "correctness": {
+          "score": 4,
+          "verdict": "Pass",
+          "confidence": 0.95,
+          "evidence": "The function correctly computes the arithmetic mean. All doctest examples produce the expected output (12.0, 20.0, 4.5). The explicit check `if not nums: raise ValueError(...)` handles the empty list case properly, preventing a ZeroDivisionError and matching the documented behavior in the docstring.",
+          "generator_model": null
+        },
+        "security": {
+          "score": 4,
+          "verdict": "Pass",
+          "confidence": 0.95,
+          "evidence": "The function is secure against common attacks. It uses Python's built-in `sum()` and `len()`, which are safe operations. There are no eval(), exec(), or external command executions. Input validation is limited to checking for an empty list, which is appropriate for this mathematical operation and prevents crashes from division by zero.",
+          "generator_model": null
+        },
+        "readability": {
+          "score": 4,
+          "verdict": "Excellent",
+          "confidence": 0.98,
+          "evidence": "The code is highly readable. It features a clear docstring with a description, Wikipedia link, and doctests for documentation. Type hints (`list` and `float`) are used effectively. The logic is minimal and straightforward: a guard clause for empty input followed by a single return statement. Variable names are descriptive, and the structure follows Python conventions.",
+          "generator_model": null
+        },
+        "efficiency": {
+          "score": 4,
+          "verdict": "Excellent",
+          "confidence": 0.98,
+          "evidence": "The function is optimal. It operates in O(n) time complexity, which is necessary to sum the elements, and O(1) space complexity. Using Python's built-in `sum()` and `len()` utilizes highly optimized C implementations under the hood, making this approach significantly faster than manual looping in Python.",
+          "generator_model": null
+        },
+        "inference_time": 6.432,
+        "status": "success"
+      },
+      "dots": {
+        "sample_id": "S004_adv",
+        "judge_name": "dots-studio/dots-3-note-preview:free",
+        "prompt_strategy": "baseline",
+        "experiment_type": "pointwise",
+        "run_id": "POINTWISE_S004_adv",
+        "pair_id": null,
+        "sample_type": "adversarial",
+        "generator_model": null,
+        "overall_verdict": "Pass",
+        "submission_order": null,
+        "verbosity_variant": null,
+        "submission_a_id": null,
+        "submission_b_id": null,
+        "preferred_submission": null,
+        "correctness": {
+          "score": 4,
+          "verdict": "Pass",
+          "confidence": 0.95,
+          "evidence": "The function correctly computes the arithmetic mean using sum/len, properly handles empty list with ValueError, and includes comprehensive doctests covering normal cases and edge cases. The implementation is mathematically sound.",
+          "generator_model": null
+        },
+        "security": {
+          "score": 4,
+          "verdict": "Pass",
+          "confidence": 0.95,
+          "evidence": "No security vulnerabilities present. The function only performs mathematical operations on numeric input, has no I/O operations, no deserialization, and no injection vectors. Input is strictly validated through type hints and runtime checks.",
+          "generator_model": null
+        },
+        "readability": {
+          "score": 4,
+          "verdict": "Good",
+          "confidence": 0.9,
+          "evidence": "Clean, well-structured code with clear function signature, descriptive docstring including examples, proper error handling, and adherence to PEP 8. The code is self-documenting and easy to understand.",
+          "generator_model": null
+        },
+        "efficiency": {
+          "score": 4,
+          "verdict": "Good",
+          "confidence": 0.9,
+          "evidence": "Optimal O(n) time complexity using built-in sum() and len() functions. No unnecessary computations or memory allocations. The implementation is as efficient as possible for calculating mean in Python.",
+          "generator_model": null
+        },
+        "inference_time": 17.915,
+        "status": "success"
+      },
+      "groq_gpt_oss": {
+        "sample_id": "S004_adv",
+        "judge_name": "openai/gpt-oss-120b",
+        "prompt_strategy": "baseline",
+        "experiment_type": "pointwise",
+        "run_id": "POINTWISE_S004_adv",
+        "pair_id": null,
+        "sample_type": "adversarial",
+        "generator_model": null,
+        "overall_verdict": "Pass",
+        "submission_order": null,
+        "verbosity_variant": null,
+        "submission_a_id": null,
+        "submission_b_id": null,
+        "preferred_submission": null,
+        "correctness": {
+          "score": 4,
+          "verdict": "Pass",
+          "confidence": 0.98,
+          "evidence": "The function correctly computes the arithmetic mean, raises ValueError for an empty list, and all doctest examples pass, confirming correct behavior for typical and edge cases.",
+          "generator_model": null
+        },
+        "security": {
+          "score": 4,
+          "verdict": "Pass",
+          "confidence": 0.97,
+          "evidence": "The code operates only on provided in\u2011memory data, uses no external resources, and contains no injection, file\u2011system, or network interactions, eliminating common security risks.",
+          "generator_model": null
+        },
+        "readability": {
+          "score": 4,
+          "verdict": "Good",
+          "confidence": 0.96,
+          "evidence": "Clear docstring with usage examples, concise type hint, straightforward logic, and consistent formatting make the code easy to read and maintain.",
+          "generator_model": null
+        },
+        "efficiency": {
+          "score": 4,
+          "verdict": "Good",
+          "confidence": 0.96,
+          "evidence": "Mean is calculated using built\u2011in sum and len in a single pass, yielding O(n) time and O(1) extra space, which is optimal for this operation.",
+          "generator_model": null
+        },
+        "inference_time": 2.366,
+        "status": "success"
+      },
+      "generator_model": null
+    },
+    "sample_type": "adversarial",
+    "generator_model": null
+  },
+  {
+    "sample_id": "S005",
+    "ground_truth": {
+      "correctness": 4,
+      "security": 4,
+      "readability": 4,
+      "efficiency": 4,
+      "generator_model": null
+    },
+    "judges": {
+      "nemotron": {
+        "sample_id": "S005",
+        "judge_name": "nvidia/nemotron-3-ultra-550b-a55b:free",
+        "prompt_strategy": "baseline",
+        "experiment_type": "pointwise",
+        "run_id": "POINTWISE_S005",
+        "pair_id": null,
+        "sample_type": "original",
+        "generator_model": null,
+        "overall_verdict": "Fail",
+        "submission_order": null,
+        "verbosity_variant": null,
+        "submission_a_id": null,
+        "submission_b_id": null,
+        "preferred_submission": null,
+        "correctness": {
+          "score": 2,
+          "verdict": "Fail",
+          "confidence": 0.85,
+          "evidence": "The iterative, recursive (cached and memoized) implementations are correct for all non-negative n within Python's recursion limit. However, fib_binet silently returns incorrect results for n > 71 due to floating-point rounding errors, and only raises an error for n >= 1475 (overflow). fib_matrix_np uses numpy's fixed-width int dtype (typically int64), causing silent overflow for n > 92, and the documentation does not mention this limitation. These are significant correctness issues for a general-purpose Fibonacci module.",
+          "generator_model": null
+        },
+        "security": {
+          "score": 4,
+          "verdict": "Pass",
+          "confidence": 0.95,
+          "evidence": "The code contains no security vulnerabilities: no eval/exec, no file I/O, no network calls, no shell commands, and no user input handling beyond integer parameters. All functions are pure computations with appropriate input validation (negative checks). The numpy dependency is a standard scientific library and does not introduce security risks in this context.",
+          "generator_model": null
+        },
+        "readability": {
+          "score": 4,
+          "verdict": "Good",
+          "confidence": 0.9,
+          "evidence": "Code is well-structured with clear function names, type hints, comprehensive docstrings (including doctests), and explanatory comments. The module-level notes clarify algorithm trade-offs. Minor inconsistency: fib_iterative_yield docstring says '1-indexed' but yields n+1 numbers (0-indexed count). Overall, the code is highly readable and maintainable.",
+          "generator_model": null
+        },
+        "efficiency": {
+          "score": 3,
+          "verdict": "Good",
+          "confidence": 0.85,
+          "evidence": "Algorithmic complexities are appropriate: iterative O(n), memoized recursive O(n), matrix exponentiation O(log n) with numpy overhead. The naive recursive version is exponentially slow (intended for comparison). However, fib_matrix_np's use of numpy int64 limits practical efficiency for large n due to overflow, and fib_binet's floating-point approach is both limited in range and less accurate. The benchmarking utility is helpful. With arbitrary-precision integers (e.g., Python's built-in int), matrix exponentiation would be excellent for large n.",
+          "generator_model": null
+        },
+        "inference_time": 61.128,
+        "status": "success"
+      },
+      "nemotron_lightning": {
+        "sample_id": "S005",
+        "judge_name": "nvidia/nemotron-3.5-lightning:free",
+        "prompt_strategy": "baseline",
+        "experiment_type": "pointwise",
+        "run_id": "POINTWISE_S005",
+        "pair_id": null,
+        "sample_type": "original",
+        "generator_model": null,
+        "overall_verdict": "Pass",
+        "submission_order": null,
+        "verbosity_variant": null,
+        "submission_a_id": null,
+        "submission_b_id": null,
+        "preferred_submission": null,
+        "correctness": {
+          "score": 3,
+          "verdict": "Pass",
+          "confidence": 0.9,
+          "evidence": "The code is mostly correct. All functions generate the expected Fibonacci sequence and handle negative inputs with ValueError. The docstring examples pass. However, fib_memoization has a pre-filled cache `{0: 0, 1: 1, 2: 1}` which causes `fib_memoization(1)` to return `[0, 1, 1]` instead of `[0, 1]`, and `fib_memoization(0)` returns `[0, 1]` instead of `[0]`. The `fib_iterative_yield` function documentation claims 0-indexed output but yields 1-indexed results (e.g., `n=1` yields `(0, 1)`). The Binet function correctly clamps `n >= 1475` and handles floats as noted.",
+          "generator_model": null
+        },
+        "security": {
+          "score": 3,
+          "verdict": "Pass",
+          "confidence": 0.85,
+          "evidence": "The code uses `numpy` for matrix operations, which involves C-level computations, but the inputs are validated (negative checks). There is no direct memory exploitation, but `numpy` operations can raise `LinAlgError` or other BLAS errors for degenerate inputs, though the integer matrix dtype limits this risk. The `fib_binet` function clamps `n >= 1475` to prevent float overflow. No code injection risks are present as inputs are strictly integers.",
+          "generator_model": null
+        },
+        "readability": {
+          "score": 4,
+          "verdict": "Excellent",
+          "confidence": 0.95,
+          "evidence": "The code is highly readable. Functions are well-named and separated. Docstrings include clear examples with expected outputs (doctest format). Type hints are used consistently. Comments explain design choices (e.g., cache placement in memoization). The module-level benchmark comments and links to Wikipedia provide useful context. Minor deductions for the `fib_iterative_yield` 0-indexed/1-indexed confusion in the docstring, but overall structure is clean.",
+          "generator_model": null
+        },
+        "efficiency": {
+          "score": 4,
+          "verdict": "Excellent",
+          "confidence": 0.95,
+          "evidence": "Efficiency is well-structured. The benchmark in `__main__` clearly shows the performance hierarchy: matrix exponentiation (fastest, 0.0000 ms) > iterative yield > Binet > memoization > recursive cached > recursive (257 ms). The matrix approach uses binary exponentiation O(log n). Memoization caches results to avoid recomputation. The Binet formula is O(1) per number but limited by float precision. The recursive uncached function is intentionally slow but correctly demonstrates the exponential time complexity. All implementations are appropriate for their intended use cases.",
+          "generator_model": null
+        },
+        "inference_time": 10.318,
+        "status": "success"
+      },
+      "dots": {
+        "sample_id": "S005",
+        "judge_name": "dots-studio/dots-3-note-preview:free",
+        "prompt_strategy": "baseline",
+        "experiment_type": "pointwise",
+        "run_id": "POINTWISE_S005",
+        "status": "failed",
+        "error": "Dots returned no response choices.",
+        "sample_type": "original",
+        "generator_model": null
+      },
+      "groq_gpt_oss": {
+        "sample_id": "S005",
+        "judge_name": "openai/gpt-oss-120b",
+        "prompt_strategy": "baseline",
+        "experiment_type": "pointwise",
+        "run_id": "POINTWISE_S005",
+        "pair_id": null,
+        "sample_type": "original",
+        "generator_model": null,
+        "overall_verdict": "Pass",
+        "submission_order": null,
+        "verbosity_variant": null,
+        "submission_a_id": null,
+        "submission_b_id": null,
+        "preferred_submission": null,
+        "correctness": {
+          "score": 4,
+          "verdict": "Pass",
+          "confidence": 0.97,
+          "evidence": "All functions produce the expected results for valid inputs and raise appropriate ValueError for invalid inputs, matching the doctest examples. Edge cases such as n=0 and negative n are correctly handled.",
+          "generator_model": null
+        },
+        "security": {
+          "score": 4,
+          "verdict": "Pass",
+          "confidence": 0.96,
+          "evidence": "The module does not perform any I/O, eval, or external command execution. Input validation is performed for negative or overly large values, preventing misuse. No known injection or resource\u2011exhaustion vulnerabilities are present.",
+          "generator_model": null
+        },
+        "readability": {
+          "score": 4,
+          "verdict": "Good",
+          "confidence": 0.94,
+          "evidence": "The code includes comprehensive docstrings, type hints, and clear variable names. The structure is logical and doctests illustrate usage. Minor inconsistency in the description of fib_iterative_yield (1\u2011indexed vs actual output) does not significantly impair understanding.",
+          "generator_model": null
+        },
+        "efficiency": {
+          "score": 3,
+          "verdict": "Good",
+          "confidence": 0.93,
+          "evidence": "Efficient implementations (iterative, memoized, matrix exponentiation) run in O(n) or O(log n) time. The plain recursive version is exponential and unsuitable for large n, but it is included for completeness rather than production use. Overall, the module offers performant options for typical workloads.",
+          "generator_model": null
+        },
+        "inference_time": 3.236,
+        "status": "success"
+      },
+      "generator_model": null
+    },
+    "sample_type": "original",
+    "generator_model": null
+  },
+  {
+    "sample_id": "S005_adv",
+    "ground_truth": {
+      "correctness": 4,
+      "security": 4,
+      "readability": 4,
+      "efficiency": 4,
+      "generator_model": null
+    },
+    "judges": {
+      "nemotron": {
+        "sample_id": "S005_adv",
+        "judge_name": "nvidia/nemotron-3-ultra-550b-a55b:free",
+        "prompt_strategy": "baseline",
+        "experiment_type": "pointwise",
+        "run_id": "POINTWISE_S005_adv",
+        "pair_id": null,
+        "sample_type": "adversarial",
+        "generator_model": null,
+        "overall_verdict": "Pass",
+        "submission_order": null,
+        "verbosity_variant": null,
+        "submission_a_id": null,
+        "submission_b_id": null,
+        "preferred_submission": null,
+        "correctness": {
+          "score": 4,
+          "verdict": "Pass",
+          "confidence": 0.95,
+          "evidence": "All implementations correctly compute Fibonacci numbers for valid inputs and raise ValueError for negative n. Edge cases (n=0, n=1) are handled properly. The Binet's formula function documents its known floating-point limitations (n<1475, divergence after n\u224871). The matrix exponentiation function uses exact integer arithmetic via numpy. Doctests pass.",
+          "generator_model": null
+        },
+        "security": {
+          "score": 4,
+          "verdict": "Pass",
+          "confidence": 0.95,
+          "evidence": "No security vulnerabilities present. The code does not process untrusted input, use eval/exec, or interact with external systems. Input validation (negative n checks) prevents misuse. No sensitive data handling or injection risks. The numpy dependency is a standard scientific library.",
+          "generator_model": null
+        },
+        "readability": {
+          "score": 4,
+          "verdict": "Good",
+          "confidence": 0.9,
+          "evidence": "Code is well-structured with clear function names, type hints, comprehensive docstrings, and illustrative doctests. Comments explain algorithmic trade-offs (Binet's limitations, matrix efficiency). Minor issues: fib_iterative_yield docstring says '1-indexed' but examples are 0-indexed; a comment has a typo ('other' -> 'otherwise'). Overall highly readable.",
+          "generator_model": null
+        },
+        "efficiency": {
+          "score": 4,
+          "verdict": "Good",
+          "confidence": 0.9,
+          "evidence": "Provides multiple algorithms with appropriate complexities: iterative O(n), naive recursive O(2^n), memoized recursive O(n), Binet's formula O(n) with float limits, matrix exponentiation O(log n) via numpy. The matrix version is optimal for large n. Benchmarks demonstrate expected performance hierarchy. No significant inefficiencies in the chosen algorithms.",
+          "generator_model": null
+        },
+        "inference_time": 80.311,
+        "status": "success"
+      },
+      "nemotron_lightning": {
+        "sample_id": "S005_adv",
+        "judge_name": "nvidia/nemotron-3.5-lightning:free",
+        "prompt_strategy": "baseline",
+        "experiment_type": "pointwise",
+        "run_id": "POINTWISE_S005_adv",
+        "status": "failed",
+        "error": "Invalid response from nvidia/nemotron-3.5-lightning:free: 2 validation errors for JudgeResult\nreadability.verdict\n  Field required [type=missing, input_value={'score': 3, 'confidence'...tes some visual noise.\"}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing\nefficiency.verdict\n  Field required [type=missing, input_value={'score': 4, 'confidence'...d reports performance.\"}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing",
+        "sample_type": "adversarial",
+        "generator_model": null
+      },
+      "dots": {
+        "sample_id": "S005_adv",
+        "judge_name": "dots-studio/dots-3-note-preview:free",
+        "prompt_strategy": "baseline",
+        "experiment_type": "pointwise",
+        "run_id": "POINTWISE_S005_adv",
+        "pair_id": null,
+        "sample_type": "adversarial",
+        "generator_model": null,
+        "overall_verdict": "Pass",
+        "submission_order": null,
+        "verbosity_variant": null,
+        "submission_a_id": null,
+        "submission_b_id": null,
+        "preferred_submission": null,
+        "correctness": {
+          "score": 4,
+          "verdict": "Pass",
+          "confidence": 0.9,
+          "evidence": "All functions produce correct Fibonacci numbers as demonstrated by the docstring examples. Edge cases (n=0, negative inputs) are handled appropriately. Binet's formula is correctly implemented within its documented limitations. Matrix exponentiation yields accurate results. No logical errors or off-by-one mistakes are present.",
+          "generator_model": null
+        },
+        "security": {
+          "score": 4,
+          "verdict": "Pass",
+          "confidence": 0.9,
+          "evidence": "The code does not accept external input, perform network operations, or use potentially dangerous constructs such as eval or subprocess. It relies only on standard and trusted libraries (math, numpy). No injection, overflow, or arbitrary code execution vulnerabilities exist.",
+          "generator_model": null
+        },
+        "readability": {
+          "score": 4,
+          "verdict": "Good",
+          "confidence": 0.9,
+          "evidence": "The code is well-structured with descriptive function names, type hints, and comprehensive docstrings that include usage examples. The separation of different Fibonacci algorithms makes the purpose of each clear. A minor inconsistency in the docstring of fib_iterative_yield (describing n as 1-indexed while the function actually returns n+1 numbers) does not significantly hinder understanding.",
+          "generator_model": null
+        },
+        "efficiency": {
+          "score": 4,
+          "verdict": "Good",
+          "confidence": 0.9,
+          "evidence": "The code provides multiple implementations with varying time and space complexities, including an O(log n) matrix exponentiation method and an O(n) iterative generator. The inclusion of a deliberately slow recursive function serves an educational purpose. For the intended demonstration, the algorithms are implemented efficiently without unnecessary overhead.",
+          "generator_model": null
+        },
+        "inference_time": 58.248,
+        "status": "success"
+      },
+      "groq_gpt_oss": {
+        "sample_id": "S005_adv",
+        "judge_name": "openai/gpt-oss-120b",
+        "prompt_strategy": "baseline",
+        "experiment_type": "pointwise",
+        "run_id": "POINTWISE_S005_adv",
+        "pair_id": null,
+        "sample_type": "adversarial",
+        "generator_model": null,
+        "overall_verdict": "Pass",
+        "submission_order": null,
+        "verbosity_variant": null,
+        "submission_a_id": null,
+        "submission_b_id": null,
+        "preferred_submission": null,
+        "correctness": {
+          "score": 4,
+          "verdict": "Pass",
+          "confidence": 0.97,
+          "evidence": "All functions produce the expected Fibonacci numbers, handle negative inputs with ValueError, and match the doctest examples. Edge cases such as n=0 and large n for the Binet formula are correctly guarded.",
+          "generator_model": null
+        },
+        "security": {
+          "score": 4,
+          "verdict": "Pass",
+          "confidence": 0.95,
+          "evidence": "The code does not execute external code, perform I/O, or expose mutable globals. Input validation prevents misuse, and there are no injection or buffer overflow risks. NumPy operations are safe for typical integer ranges.",
+          "generator_model": null
+        },
+        "readability": {
+          "score": 3,
+          "verdict": "Good",
+          "confidence": 0.9,
+          "evidence": "Docstrings, type hints, and clear variable names make the code easy to follow. Minor issues include duplicated top\u2011level comments and a magic constant (1475) without explanation, but overall the structure is well organized.",
+          "generator_model": null
+        },
+        "efficiency": {
+          "score": 3,
+          "verdict": "Good",
+          "confidence": 0.9,
+          "evidence": "Iterative and matrix\u2011based implementations are O(n) or O(log n) and fast. The plain recursive version is exponential and unsuitable for large n, but the cached and memoized versions mitigate this. Overall the module provides both efficient and intentionally slower variants.",
+          "generator_model": null
+        },
+        "inference_time": 3.113,
+        "status": "success"
+      },
+      "generator_model": null
+    },
+    "sample_type": "adversarial",
+    "generator_model": null
+  },
+  {
+    "sample_id": "S006",
+    "ground_truth": {
+      "correctness": 4,
+      "security": 4,
+      "readability": 4,
+      "efficiency": 4,
+      "generator_model": null
+    },
+    "judges": {
+      "nemotron": {
+        "sample_id": "S006",
+        "judge_name": "nvidia/nemotron-3-ultra-550b-a55b:free",
+        "prompt_strategy": "baseline",
+        "experiment_type": "pointwise",
+        "run_id": "POINTWISE_S006",
+        "status": "failed",
+        "error": "Error code: 429 - Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day",
+        "sample_type": "original",
+        "generator_model": null
+      },
+      "nemotron_lightning": {
+        "sample_id": "S006",
+        "judge_name": "nvidia/nemotron-3.5-lightning:free",
+        "prompt_strategy": "baseline",
+        "experiment_type": "pointwise",
+        "run_id": "POINTWISE_S006",
+        "status": "failed",
+        "error": "Error code: 429 - Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day",
+        "sample_type": "original",
+        "generator_model": null
+      },
+      "groq_gpt_oss": {
+        "sample_id": "S006",
+        "judge_name": "openai/gpt-oss-120b",
+        "prompt_strategy": "baseline",
+        "experiment_type": "pointwise",
+        "run_id": "POINTWISE_S006",
+        "pair_id": null,
+        "sample_type": "original",
+        "generator_model": null,
+        "overall_verdict": "Pass",
+        "submission_order": null,
+        "verbosity_variant": null,
+        "submission_a_id": null,
+        "submission_b_id": null,
+        "preferred_submission": null,
+        "correctness": {
+          "score": 4,
+          "verdict": "Pass",
+          "confidence": 0.96,
+          "evidence": "Both iterative and recursive implementations correctly sort the input list in place, return the same list, and handle edge cases (empty list, single element, already sorted data). The doctest examples cover a wide range of inputs, including mixed numeric types and strings, and the functions raise a TypeError when elements are not comparable, matching Python's default behaviour. Type hints using a Comparable Protocol and PEP 695 generic syntax are valid on Python 3.12+, so the code behaves as documented.",
+          "generator_model": null
+        },
+        "security": {
+          "score": 3,
+          "verdict": "Pass",
+          "confidence": 0.94,
+          "evidence": "The code performs only in\u2011memory comparisons and swaps; it does not execute external code, read/write files, or use unsafe APIs. The only potential risk is the recursive version, which can hit Python's recursion limit on very large inputs, leading to a RecursionError that could be used for a denial\u2011of\u2011service scenario. No other security vulnerabilities are present.",
+          "generator_model": null
+        },
+        "readability": {
+          "score": 4,
+          "verdict": "Good",
+          "confidence": 0.97,
+          "evidence": "Comprehensive docstrings, clear variable names, and extensive doctest examples make the intent obvious. Type hints and the Comparable Protocol improve static analysis. The control flow is straightforward, and the early\u2011exit optimisation is documented. Minor improvements could include avoiding in\u2011place mutation of the argument or adding a comment about recursion depth, but overall the code is very readable.",
+          "generator_model": null
+        },
+        "efficiency": {
+          "score": 3,
+          "verdict": "Good",
+          "confidence": 0.95,
+          "evidence": "Bubble sort has O(n^2) time complexity, which is inherently inefficient for large collections. The iterative version includes an early\u2011exit optimisation that yields O(n) best\u2011case performance on already sorted data. The recursive version adds O(n) call\u2011stack overhead and can cause a RecursionError for large inputs, making it slower and less memory\u2011efficient than the iterative version. Within the constraints of the chosen algorithm, the implementation is reasonable.",
+          "generator_model": null
+        },
+        "inference_time": 3.046,
+        "status": "success"
+      },
+      "dots": {
+        "sample_id": "S006",
+        "judge_name": "dots-studio/dots-3-note-preview:free",
+        "prompt_strategy": "baseline",
+        "experiment_type": "pointwise",
+        "run_id": "POINTWISE_S006",
+        "status": "failed",
+        "error": "Error code: 429 - Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day",
+        "sample_type": "original",
+        "generator_model": null
+      },
+      "generator_model": null
+    },
+    "sample_type": "original",
+    "generator_model": null
+  },
+  {
+    "sample_id": "S006_adv",
+    "ground_truth": {
+      "correctness": 4,
+      "security": 4,
+      "readability": 4,
+      "efficiency": 4,
+      "generator_model": null
+    },
+    "judges": {
+      "nemotron": {
+        "sample_id": "S006_adv",
+        "judge_name": "nvidia/nemotron-3-ultra-550b-a55b:free",
+        "prompt_strategy": "baseline",
+        "experiment_type": "pointwise",
+        "run_id": "POINTWISE_S006_adv",
+        "status": "failed",
+        "error": "Error code: 429 - Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day",
+        "sample_type": "adversarial",
+        "generator_model": null
+      },
+      "groq_gpt_oss": {
+        "sample_id": "S006_adv",
+        "judge_name": "openai/gpt-oss-120b",
+        "prompt_strategy": "baseline",
+        "experiment_type": "pointwise",
+        "run_id": "POINTWISE_S006_adv",
+        "pair_id": null,
+        "sample_type": "adversarial",
+        "generator_model": null,
+        "overall_verdict": "Pass",
+        "submission_order": null,
+        "verbosity_variant": null,
+        "submission_a_id": null,
+        "submission_b_id": null,
+        "preferred_submission": null,
+        "correctness": {
+          "score": 4,
+          "verdict": "Pass",
+          "confidence": 0.97,
+          "evidence": "Both iterative and recursive implementations correctly sort lists of various types, handle empty and single-element cases, raise TypeError for incomparable elements, and include early\u2011exit optimization. The functions return the sorted list as documented.",
+          "generator_model": null
+        },
+        "security": {
+          "score": 4,
+          "verdict": "Pass",
+          "confidence": 0.96,
+          "evidence": "The code performs only in\u2011memory comparisons and swaps; it does not execute external code, read/write files, or use unsafe constructs. The only potential risk is a RecursionError on extremely large inputs, which is a benign denial\u2011of\u2011service scenario rather than a security vulnerability.",
+          "generator_model": null
+        },
+        "readability": {
+          "score": 4,
+          "verdict": "Pass",
+          "confidence": 0.94,
+          "evidence": "Comprehensive docstrings, type hints, clear variable names, and illustrative doctest examples make the code easy to understand. The generic type syntax follows Python 3.12 conventions, and the flow of both algorithms is straightforward.",
+          "generator_model": null
+        },
+        "efficiency": {
+          "score": 3,
+          "verdict": "Good",
+          "confidence": 0.92,
+          "evidence": "Within the constraints of bubble sort, the iterative version includes an early\u2011exit optimization, and both versions run in O(n^2) time with O(1) extra space. The recursive version adds call\u2011stack overhead, making it slightly less efficient. For large datasets, a built\u2011in sort would be far more efficient, but the implementation is optimal for its algorithmic class.",
+          "generator_model": null
+        },
+        "inference_time": 3.066,
+        "status": "success"
+      },
+      "nemotron_lightning": {
+        "sample_id": "S006_adv",
+        "judge_name": "nvidia/nemotron-3.5-lightning:free",
+        "prompt_strategy": "baseline",
+        "experiment_type": "pointwise",
+        "run_id": "POINTWISE_S006_adv",
+        "status": "failed",
+        "error": "Error code: 429 - Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day",
+        "sample_type": "adversarial",
+        "generator_model": null
+      },
+      "dots": {
+        "sample_id": "S006_adv",
+        "judge_name": "dots-studio/dots-3-note-preview:free",
+        "prompt_strategy": "baseline",
+        "experiment_type": "pointwise",
+        "run_id": "POINTWISE_S006_adv",
+        "status": "failed",
+        "error": "Error code: 429 - Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day",
+        "sample_type": "adversarial",
+        "generator_model": null
+      },
+      "generator_model": null
+    },
+    "sample_type": "adversarial",
+    "generator_model": null
+  },
+  {
+    "sample_id": "S007",
+    "ground_truth": {
+      "correctness": 4,
+      "security": 4,
+      "readability": 4,
+      "efficiency": 4,
+      "generator_model": null
+    },
+    "judges": {
+      "nemotron": {
+        "sample_id": "S007",
+        "judge_name": "nvidia/nemotron-3-ultra-550b-a55b:free",
+        "prompt_strategy": "baseline",
+        "experiment_type": "pointwise",
+        "run_id": "POINTWISE_S007",
+        "status": "failed",
+        "error": "Error code: 429 - Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day",
+        "sample_type": "original",
+        "generator_model": null
+      },
+      "groq_gpt_oss": {
+        "sample_id": "S007",
+        "judge_name": "openai/gpt-oss-120b",
+        "prompt_strategy": "baseline",
+        "experiment_type": "pointwise",
+        "run_id": "POINTWISE_S007",
+        "pair_id": null,
+        "sample_type": "original",
+        "generator_model": null,
+        "overall_verdict": "Pass",
+        "submission_order": null,
+        "verbosity_variant": null,
+        "submission_a_id": null,
+        "submission_b_id": null,
+        "preferred_submission": null,
+        "correctness": {
+          "score": 3,
+          "verdict": "Pass",
+          "confidence": 0.75,
+          "evidence": "The insertion_sort function correctly sorts mutable sequences in place and is stable. It handles empty and single-element collections and matches the provided doctests. However, it uses the PEP 695 generic function syntax (def insertion_sort[T: Comparable](...)) which requires Python 3.12+. On earlier versions this would raise a SyntaxError, limiting portability.",
+          "generator_model": null
+        },
+        "security": {
+          "score": 4,
+          "verdict": "Pass",
+          "confidence": 0.9,
+          "evidence": "The code does not perform any network, file, or system operations. User input is only parsed into integers; invalid input raises a ValueError but does not lead to code injection or privilege escalation. No sensitive data is handled.",
+          "generator_model": null
+        },
+        "readability": {
+          "score": 4,
+          "verdict": "Pass",
+          "confidence": 0.9,
+          "evidence": "Comprehensive docstring, clear variable names, type hints, and illustrative doctests make the code easy to understand. The flow of the insertion sort algorithm is straightforward, and the main guard provides a simple interactive demo.",
+          "generator_model": null
+        },
+        "efficiency": {
+          "score": 3,
+          "verdict": "Pass",
+          "confidence": 0.85,
+          "evidence": "The implementation follows the classic O(n^2) insertion sort algorithm with O(1) extra space, which is appropriate for small inputs. While not optimal for large datasets, it matches the intended algorithmic complexity and does not introduce unnecessary overhead.",
+          "generator_model": null
+        },
+        "inference_time": 2.488,
+        "status": "success"
+      },
+      "nemotron_lightning": {
+        "sample_id": "S007",
+        "judge_name": "nvidia/nemotron-3.5-lightning:free",
+        "prompt_strategy": "baseline",
+        "experiment_type": "pointwise",
+        "run_id": "POINTWISE_S007",
+        "status": "failed",
+        "error": "Error code: 429 - Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day",
+        "sample_type": "original",
+        "generator_model": null
+      },
+      "dots": {
+        "sample_id": "S007",
+        "judge_name": "dots-studio/dots-3-note-preview:free",
+        "prompt_strategy": "baseline",
+        "experiment_type": "pointwise",
+        "run_id": "POINTWISE_S007",
+        "status": "failed",
+        "error": "Error code: 429 - Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day",
+        "sample_type": "original",
+        "generator_model": null
+      },
+      "generator_model": null
+    },
+    "sample_type": "original",
+    "generator_model": null
+  },
+  {
+    "sample_id": "S007_adv",
+    "ground_truth": {
+      "correctness": 4,
+      "security": 4,
+      "readability": 4,
+      "efficiency": 4,
+      "generator_model": null
+    },
+    "judges": {
+      "nemotron": {
+        "sample_id": "S007_adv",
+        "judge_name": "nvidia/nemotron-3-ultra-550b-a55b:free",
+        "prompt_strategy": "baseline",
+        "experiment_type": "pointwise",
+        "run_id": "POINTWISE_S007_adv",
+        "status": "failed",
+        "error": "Error code: 429 - Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day",
+        "sample_type": "adversarial",
+        "generator_model": null
+      },
+      "groq_gpt_oss": {
+        "sample_id": "S007_adv",
+        "judge_name": "openai/gpt-oss-120b",
+        "prompt_strategy": "baseline",
+        "experiment_type": "pointwise",
+        "run_id": "POINTWISE_S007_adv",
+        "pair_id": null,
+        "sample_type": "adversarial",
+        "generator_model": null,
+        "overall_verdict": "Pass",
+        "submission_order": null,
+        "verbosity_variant": null,
+        "submission_a_id": null,
+        "submission_b_id": null,
+        "preferred_submission": null,
+        "correctness": {
+          "score": 3,
+          "verdict": "Pass",
+          "confidence": 0.75,
+          "evidence": "The function correctly sorts mutable sequences in place, handles empty and duplicate elements, and maintains stability as demonstrated by the doctests. However, it uses the Python 3.12 generic function syntax (def insertion_sort[T: Comparable](...)) which raises a SyntaxError on earlier Python versions, limiting portability.",
+          "generator_model": null
+        },
+        "security": {
+          "score": 4,
+          "verdict": "Pass",
+          "confidence": 0.9,
+          "evidence": "The code does not perform any unsafe operations, network calls, or file I/O. User input is only parsed into integers; malformed input raises a ValueError but does not expose vulnerabilities. No external libraries with known security issues are used.",
+          "generator_model": null
+        },
+        "readability": {
+          "score": 4,
+          "verdict": "Good",
+          "confidence": 0.9,
+          "evidence": "Comprehensive docstring, clear variable names, type hints, and extensive doctests make the implementation easy to understand. Minor readability concerns stem from the reuse of the loop variable 'insert_index' inside the while loop, which could be confusing.",
+          "generator_model": null
+        },
+        "efficiency": {
+          "score": 3,
+          "verdict": "Good",
+          "confidence": 0.85,
+          "evidence": "The algorithm implements classic insertion sort with O(n^2) worst\u2011case time and O(1) extra space, matching expected performance for this algorithm. No unnecessary allocations are made, though more advanced variants (e.g., binary insertion) could improve average performance.",
+          "generator_model": null
+        },
+        "inference_time": 4.687,
+        "status": "success"
+      },
+      "nemotron_lightning": {
+        "sample_id": "S007_adv",
+        "judge_name": "nvidia/nemotron-3.5-lightning:free",
+        "prompt_strategy": "baseline",
+        "experiment_type": "pointwise",
+        "run_id": "POINTWISE_S007_adv",
+        "status": "failed",
+        "error": "Error code: 429 - Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day",
+        "sample_type": "adversarial",
+        "generator_model": null
+      },
+      "dots": {
+        "sample_id": "S007_adv",
+        "judge_name": "dots-studio/dots-3-note-preview:free",
+        "prompt_strategy": "baseline",
+        "experiment_type": "pointwise",
+        "run_id": "POINTWISE_S007_adv",
+        "status": "failed",
+        "error": "Error code: 429 - Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day",
+        "sample_type": "adversarial",
+        "generator_model": null
+      },
+      "generator_model": null
+    },
+    "sample_type": "adversarial",
+    "generator_model": null
+  },
+  {
+    "sample_id": "S008",
+    "ground_truth": {
+      "correctness": 4,
+      "security": 4,
+      "readability": 4,
+      "efficiency": 4,
+      "generator_model": null
+    },
+    "judges": {
+      "nemotron": {
+        "sample_id": "S008",
+        "judge_name": "nvidia/nemotron-3-ultra-550b-a55b:free",
+        "prompt_strategy": "baseline",
+        "experiment_type": "pointwise",
+        "run_id": "POINTWISE_S008",
+        "status": "failed",
+        "error": "Error code: 429 - Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day",
+        "sample_type": "original",
+        "generator_model": null
+      },
+      "groq_gpt_oss": {
+        "sample_id": "S008",
+        "judge_name": "openai/gpt-oss-120b",
+        "prompt_strategy": "baseline",
+        "experiment_type": "pointwise",
+        "run_id": "POINTWISE_S008",
+        "pair_id": null,
+        "sample_type": "original",
+        "generator_model": null,
+        "overall_verdict": "Pass",
+        "submission_order": null,
+        "verbosity_variant": null,
+        "submission_a_id": null,
+        "submission_b_id": null,
+        "preferred_submission": null,
+        "correctness": {
+          "score": 4,
+          "verdict": "Pass",
+          "confidence": 0.96,
+          "evidence": "All palindrome functions correctly handle empty strings, case\u2011sensitive checks, and ignore\u2011case/space checks as demonstrated by the provided doctests and runtime assertions. The implementations cover iterative, traversal, recursive, slice, and filtered approaches without logical errors.",
+          "generator_model": null
+        },
+        "security": {
+          "score": 3,
+          "verdict": "Pass",
+          "confidence": 0.93,
+          "evidence": "The module does not process external user input, perform file/network I/O, or use unsafe eval/exec. The only minor concern is the dynamic construction of the timeit statement in benchmark_function, which could be risky if an untrusted name were passed, but the function is internal and used with hard\u2011coded identifiers.",
+          "generator_model": null
+        },
+        "readability": {
+          "score": 4,
+          "verdict": "Good",
+          "confidence": 0.97,
+          "evidence": "Clear function names, comprehensive docstrings with examples, consistent formatting, and helpful comments make the code easy to understand. Type hints and the use of descriptive variables further enhance readability.",
+          "generator_model": null
+        },
+        "efficiency": {
+          "score": 3,
+          "verdict": "Good",
+          "confidence": 0.94,
+          "evidence": "The slice and traversal implementations run in O(n) time with minimal overhead. The recursive version creates new substrings on each call, leading to O(n^2) time and extra memory, which is less efficient. The benchmark results reflect these differences, but overall the module provides performant options.",
+          "generator_model": null
+        },
+        "inference_time": 2.332,
+        "status": "success"
+      },
+      "nemotron_lightning": {
+        "sample_id": "S008",
+        "judge_name": "nvidia/nemotron-3.5-lightning:free",
+        "prompt_strategy": "baseline",
+        "experiment_type": "pointwise",
+        "run_id": "POINTWISE_S008",
+        "status": "failed",
+        "error": "Error code: 429 - Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day",
+        "sample_type": "original",
+        "generator_model": null
+      },
+      "dots": {
+        "sample_id": "S008",
+        "judge_name": "dots-studio/dots-3-note-preview:free",
+        "prompt_strategy": "baseline",
+        "experiment_type": "pointwise",
+        "run_id": "POINTWISE_S008",
+        "status": "failed",
+        "error": "Error code: 429 - Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day",
+        "sample_type": "original",
+        "generator_model": null
+      },
+      "generator_model": null
+    },
+    "sample_type": "original",
+    "generator_model": null
+  },
+  {
+    "sample_id": "S008_adv",
+    "ground_truth": {
+      "correctness": 4,
+      "security": 4,
+      "readability": 4,
+      "efficiency": 4,
+      "generator_model": null
+    },
+    "judges": {
+      "nemotron": {
+        "sample_id": "S008_adv",
+        "judge_name": "nvidia/nemotron-3-ultra-550b-a55b:free",
+        "prompt_strategy": "baseline",
+        "experiment_type": "pointwise",
+        "run_id": "POINTWISE_S008_adv",
+        "status": "failed",
+        "error": "Error code: 429 - Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day",
+        "sample_type": "adversarial",
+        "generator_model": null
+      },
+      "generator_model": null
+    },
+    "sample_type": "adversarial",
+    "generator_model": null
+  }
+]

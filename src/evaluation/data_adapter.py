@@ -13,7 +13,7 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[2]
 
-RAW_RESULTS_DIR = ROOT / "results" / "raw"
+RAW_RESULTS_DIR = ROOT / "results" / "handoff"
 PROCESSED_RESULTS_DIR = ROOT / "results" / "processed"
 
 POINTWISE_PATH = RAW_RESULTS_DIR / "pointwise_results.json"

@@ -12,7 +12,7 @@ import streamlit as st
 
 ROOT = Path(__file__).resolve().parents[1]
 RESULTS_DIR = ROOT / "results"
-RAW_DIR = RESULTS_DIR / "raw"
+RAW_DIR = RESULTS_DIR / "handoff"
 PROCESSED_DIR = RESULTS_DIR / "processed"
 FIGURES_DIR = RESULTS_DIR / "figures"
 
@@ -109,6 +109,51 @@ def load_pairwise_successes():
 
     return pd.json_normalize(successful) if successful else pd.DataFrame()
 
+def load_bias_results():
+    raw = load_json(RAW_DIR / "bias_results.json")
+
+    if not isinstance(raw, list):
+        return pd.DataFrame()
+
+    records = [
+        record for record in raw
+        if isinstance(record, dict)
+        and record.get("status") == "success"
+    ]
+
+    return pd.json_normalize(records) if records else pd.DataFrame()
+
+
+def build_position_bias_summary(data):
+    if data.empty:
+        return pd.DataFrame()
+
+    position_data = data[
+        data["experiment_type"] == "position_bias"
+    ].copy()
+
+    if position_data.empty:
+        return pd.DataFrame()
+
+    position_data["judge_alias"] = (
+        position_data["judge_name"].map(
+            lambda name: {
+                "nvidia/nemotron-3-ultra-550b-a55b:free": "nemotron",
+                "openai/gpt-oss-120b": "groq_gpt_oss",
+                "nvidia/nemotron-3.5-lightning:free": "nemotron_lightning",
+                "dots-studio/dots-3-note-preview:free": "dots",
+            }.get(name, name)
+        )
+    )
+
+    return (
+        position_data.groupby(
+            ["judge_alias", "order", "overall_preference"],
+            dropna=False,
+        )
+        .size()
+        .reset_index(name="evaluation_count")
+    )
 
 # --------------------------------------------------
 # LOAD ACTUAL EXPERIMENT DATA
@@ -126,18 +171,14 @@ metrics = load_csv(
     RESULTS_DIR / "metrics.csv"
 )
 
-adversarial = load_csv(
-    RESULTS_DIR / "adversarial_bias.csv"
-)
+bias_results = load_bias_results()
+position = build_position_bias_summary(bias_results)
 
-position = load_csv(
-    RESULTS_DIR / "position_bias.csv"
-)
+adversarial = pd.DataFrame()
 
 pointwise_success = successful_records(pointwise)
 prompt_success = successful_records(prompt_comparison)
 pairwise_success = load_pairwise_successes()
-
 
 # --------------------------------------------------
 # SIDEBAR NAVIGATION
@@ -218,8 +259,8 @@ if selected == "Project Overview":
             prompt_comparison is not None,
             (RAW_DIR / "pairwise_results.json").exists(),
             metrics is not None,
-            adversarial is not None,
-            position is not None,
+            adversarial is not None and not adversarial.empty,
+            not position.empty,
         ],
     })
 
@@ -466,41 +507,57 @@ elif selected == "Bias Analysis":
 
     st.subheader("Adversarial Bias")
 
-    if adversarial is None:
-        show_missing_message(
-            "Adversarial bias results are not available."
-        )
-    else:
-        show_dataframe(adversarial)
+    st.info(
+        "A separate adversarial-bias summary is not currently "
+        "available. The existing bias JSON contains position-bias "
+        "comparisons only."
+    )
 
     st.subheader("Position Bias")
 
-    if position is None:
+    if position.empty:
         show_missing_message(
-            "Position bias results are not available."
+            "No successful position-bias evaluations available."
         )
     else:
+        st.success(
+            f"{len(bias_results)} successful bias records loaded."
+        )
+
+        st.markdown(
+            "The following table shows each judge's preference "
+            "under both presentation orders."
+        )
+
         show_dataframe(position)
 
-        show_saved_figures([
-            "position_bias.png",
-        ])
+        st.subheader("Presentation Order Analysis")
+
+        for judge in position["judge_alias"].unique():
+            judge_data = position[
+                position["judge_alias"] == judge
+            ]
+
+            st.markdown(f"**{judge}**")
+            show_dataframe(judge_data)
 
     st.subheader("Other Bias Experiments")
 
     st.info(
-        "Self-enhancement bias cannot currently be measured because "
-        "generator-model information is unavailable."
+        "Self-enhancement bias was not evaluated because "
+        "generator-model attribution is unavailable. "
+        "The existing implementation is retained, but no "
+        "experimental results are available."
     )
 
     st.info(
-        "Verbosity bias cannot currently be measured because "
-        "validated concise-versus-verbose experiment data is unavailable."
+        "Verbosity bias was not evaluated because validated "
+        "concise/verbose sample pairs are unavailable."
     )
 
     st.caption(
-        "Bias results are exploratory. Successful original/adversarial "
-        "pairs and reversed-order pairs are limited."
+        "These are limitations of the current experiments, "
+        "not evidence that the corresponding biases are absent."
     )
 
 
@@ -521,8 +578,13 @@ elif selected == "Metrics and Visualizations":
 
     st.subheader("Adversarial Verdict Flip Rate")
 
-    if adversarial is not None:
+    if adversarial is not None and not adversarial.empty:
         show_dataframe(adversarial)
+    else:
+        st.info(
+            "Adversarial verdict flip rate is unavailable "
+            "because validated matched-pair results are missing."
+        )
 
     st.subheader("Generated Visualizations")
 
